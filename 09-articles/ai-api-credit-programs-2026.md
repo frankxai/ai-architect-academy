@@ -26,7 +26,7 @@ inference. Three failure modes repeat across every program:
 | AWS Activate (Portfolio) | $200,000 | **Bedrock third-party models explicitly credit-eligible** (Claude, Llama, Mistral, DeepSeek); Founders tier is $1k–$5k, no VC needed |
 | Google for Startups (Scale AI) | $350,000 | Gemini/Gemma only; third-party models on Vertex excluded; gate: no team with >$5k prior GCP credits |
 | Microsoft for Startups | $150,000 | Azure-sold models only (incl. Azure OpenAI); ladder is usage-matched ($25k at 5 workloads, $150k at ~$3k/mo spend) |
-| Cloudflare for Startups | $350,000 | Platform credits; **Workers AI excluded from credits from 1 Dec 2026**; 10k free neurons/day ≈ $0.11 of GLM-5.3 |
+| Cloudflare for Startups | $350,000 | Platform credits; **Workers AI outside credit coverage for new startups, existing members' capped allowance ends 1 Dec 2026**; 10k free neurons/day ≈ $0.11 of GLM-5.3 |
 
 ## AI-native and European providers
 
@@ -40,7 +40,8 @@ inference. Three failure modes repeat across every program:
   writing before planning around a grant.
 - **Scaleway** — €1k / €9k / €36k stages; the only program combining credits
   with a European GLM-5.3 and DeepSeek endpoint (Generative APIs, Paris).
-- **OVHcloud** — €10k to €100k, infrastructure only.
+- **OVHcloud** — €10k to €100k; the startup credit-eligibility list includes
+  AI Endpoints, its token-billed serverless model API.
 - **Modal** — $30/month free credits on Starter, plus separate startup grants.
 
 ## Chinese clouds without a Chinese entity
@@ -69,10 +70,12 @@ inference. Three failure modes repeat across every program:
 | Fireworks Spot | $0.70 | $2.20 |
 | z.ai / Together / Nebius / Cloudflare list | $1.40 | $4.40 |
 | Amazon Bedrock | $1.68 | $5.28 |
+| ModelRun / Baseten fp8 | $2.10 | $6.60 |
 
-Same weights, a 4x spread on output. Treat sub-$0.10 floors as arbitrage, not
-architecture: route with a fallback, and anchor steady-state spend on a stable
-endpoint (z.ai list, Cloudflare, or Scaleway if the deployment must stay in
+Same weights, a 4.7x spread on output. Do not anchor steady-state spend to
+sub-$0.10 floors: those are small aggregators whose pricing can vanish, so
+keep a fallback, and land steady-state traffic on a stable endpoint
+(z.ai list, Cloudflare, OVHcloud or Scaleway if the deployment must stay in
 the EU).
 
 ## Routing rule
