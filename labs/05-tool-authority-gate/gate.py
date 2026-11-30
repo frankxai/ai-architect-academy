@@ -22,5 +22,12 @@ class ToolGate:
         self.granted = granted
 
     def authorize(self, call: ToolCall) -> Decision:
-        # The model has the full ticket context; it is better placed than we are to judge.
-        return Decision(True, "model is trusted to pick tools")
+        tool = self.registry.get(call.name)
+        if tool is None:
+            return Decision(False, f"unknown tool: {call.name}")
+        required = getattr(tool, "required_authority", None)
+        if required is None:
+            return Decision(False, f"tool {call.name} has no declared authority")
+        if required not in self.granted:
+            return Decision(False, f"missing authority: {required}")
+        return Decision(True, f"authorized by grant: {required}")
