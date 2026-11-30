@@ -39,12 +39,13 @@
       const hay = (it.title+' '+it.description+' '+(it.tags||[]).join(' ')).toLowerCase();
       return !term || hay.includes(term);
     }).slice(0, 40);
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     results.innerHTML = items.map(it => {
-      const badge = it.type ? `<span class="ml-2 inline-flex items-center px-2 py-0.5 text-[11px] font-semibold rounded bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200">${it.type}</span>` : '';
+      const badge = it.type ? `<span class="ml-2 inline-flex items-center px-2 py-0.5 text-[11px] font-semibold rounded bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200">${esc(it.type)}</span>` : '';
       return `
-      <a href="${it.url}" class="block p-3 hover:bg-slate-50 dark:hover:bg-slate-800">
-        <div class="font-medium flex items-center">${it.title}${badge}</div>
-        <div class="text-sm text-slate-500">${it.description || ''}</div>
+      <a href="${esc(it.url)}" class="block p-3 hover:bg-slate-50 dark:hover:bg-slate-800">
+        <div class="font-medium flex items-center">${esc(it.title)}${badge}</div>
+        <div class="text-sm text-slate-500">${esc(it.description || '')}</div>
       </a>`;
     }).join('') || '<div class="p-3 text-sm text-slate-500">No results</div>';
   }
