@@ -35,6 +35,16 @@ const architecturePatterns = {
 
 export async function POST(request: NextRequest) {
   try {
+    const { createClient } = await import('@/lib/supabase/server');
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      );
+    }
+
     const { message, context = {} } = await request.json();
 
     if (!message) {
