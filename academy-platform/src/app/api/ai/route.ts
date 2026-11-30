@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { OpenAI } from 'openai';
 import Anthropic from '@anthropic-ai/sdk';
+import { guardPaidRoute } from '@/lib/paid-route-guard';
 
 // Initialize AI clients
 const openai = process.env.OPENAI_API_KEY ? new OpenAI({
@@ -34,6 +35,9 @@ const architecturePatterns = {
 };
 
 export async function POST(request: NextRequest) {
+  const denied = guardPaidRoute(request);
+  if (denied) return denied;
+
   try {
     const { message, context = {} } = await request.json();
 

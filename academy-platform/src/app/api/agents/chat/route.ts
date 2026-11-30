@@ -8,10 +8,14 @@
 
 import { getOrchestrator } from '@/lib/agents/claude-orchestrator';
 import { NextRequest } from 'next/server';
+import { guardPaidRoute } from '@/lib/paid-route-guard';
 
 export const runtime = 'edge';
 
 export async function POST(req: NextRequest) {
+  const denied = guardPaidRoute(req);
+  if (denied) return denied;
+
   try {
     const { messages, agentName = 'pattern-builder' } = await req.json();
 

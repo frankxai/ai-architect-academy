@@ -7,8 +7,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getOrchestrator } from '@/lib/agents/claude-orchestrator';
 import { AGENT_LIBRARY_MAP } from '@/lib/agents/agent-library';
+import { guardPaidRoute } from '@/lib/paid-route-guard';
 
 export async function POST(request: NextRequest) {
+  const denied = guardPaidRoute(request);
+  if (denied) return denied;
+
   try {
     const { agentName, prompt, context } = await request.json();
 

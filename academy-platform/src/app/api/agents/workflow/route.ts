@@ -7,8 +7,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getOrchestrator } from '@/lib/agents/claude-orchestrator';
 import { WORKFLOW_LIBRARY, WorkflowType, getWorkflow } from '@/lib/agents/workflows';
+import { guardPaidRoute } from '@/lib/paid-route-guard';
 
 export async function POST(request: NextRequest) {
+  const denied = guardPaidRoute(request);
+  if (denied) return denied;
+
   try {
     const { workflowType, variables } = await request.json();
 
