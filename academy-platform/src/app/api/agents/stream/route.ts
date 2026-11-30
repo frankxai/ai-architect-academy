@@ -10,6 +10,15 @@ import { AGENT_LIBRARY_MAP } from '@/lib/agents/agent-library';
 
 export async function POST(request: NextRequest) {
   try {
+    const { auth } = await import('@/lib/auth');
+    const session = await auth();
+    if (!session?.user) {
+      return new Response(
+        JSON.stringify({ error: 'Unauthorized' }),
+        { status: 401, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
     const { agentName, prompt, context } = await request.json();
 
     // Validation
