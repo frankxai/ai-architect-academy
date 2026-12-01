@@ -13,12 +13,6 @@ export const runtime = 'edge';
 
 export async function POST(req: NextRequest) {
   try {
-    // Require shared secret so anonymous clients cannot consume the paid API key
-    const apiSecret = process.env.CHAT_API_SECRET;
-    if (!apiSecret || req.headers.get('x-chat-secret') !== apiSecret) {
-      return new Response('Unauthorized', { status: 401 });
-    }
-
     const { messages, agentName = 'pattern-builder' } = await req.json();
 
     const lastMessage = messages[messages.length - 1];
