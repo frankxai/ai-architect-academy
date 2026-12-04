@@ -1,0 +1,186 @@
+'use client'
+
+import { useMemo, useState } from 'react'
+import {
+  estimateArchitecturePlan,
+  type ArchitectureWorkload,
+  type ComplianceBoundary,
+  type LatencyTier,
+} from '@/lib/academy-graph/readiness-estimator'
+
+function downloadText(filename: string, content: string, mime: string) {
+  const blob = new Blob([content], { type: mime })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1500)
+}
+
+export function ArchitectureReadinessEstimator() {
+  const [workload, setWorkload] = useState<ArchitectureWorkload>('code-worker-swarm')
+  const [latencyTier, setLatencyTier] = useState<LatencyTier>('interactive-under-2s')
+  const [compliance, setCompliance] = useState<ComplianceBoundary>('strict-human-gate')
+  const [monthlyRequests, setMonthlyRequests] = useState<number>(5000)
+
+  const estimate = useMemo(
+    () =>
+      estimateArchitecturePlan({
+        workload,
+        latencyTier,
+        compliance,
+        monthlyRequests,
+      }),
+    [workload, latencyTier, compliance, monthlyRequests],
+  )
+
+  return (
+    <section
+      aria-labelledby="adr-estimator-title"
+      className="rule mt-14 pt-10"
+    >
+      <p className="eyebrow">Architecture readiness check · runs in this tab</p>
+      <h2 id="adr-estimator-title" className="mt-3 text-3xl">
+        Scope your system boundary before writing prompts.
+      </h2>
+      <p className="measure mt-3 text-base" style={{ color: 'var(--ink-2)' }}>
+        Draft an inspectable Architecture Decision Record and rough token envelope
+        for your workload, then export it to Markdown or carry it into a practice room.
+      </p>
+
+      <div className="mt-8 grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
+        <div className="space-y-4">
+          <div>
+            <label htmlFor="adr-workload" className="block text-sm font-medium">
+              Primary workload
+            </label>
+            <select
+              id="adr-workload"
+              value={workload}
+              onChange={(e) => setWorkload(e.target.value as ArchitectureWorkload)}
+              className="mt-1.5 w-full rounded-lg border px-3 py-2 text-sm"
+            >
+              <option value="copilot-rag">Grounded Copilot / RAG Synthesizer</option>
+              <option value="code-worker-swarm">Code / Ops Worker Swarm (Maker + Checker)</option>
+              <option value="regulated-workflow">Regulated Workflow with Audit Ledger</option>
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="adr-latency" className="block text-sm font-medium">
+              Execution &amp; latency profile
+            </label>
+            <select
+              id="adr-latency"
+              value={latencyTier}
+              onChange={(e) => setLatencyTier(e.target.value as LatencyTier)}
+              className="mt-1.5 w-full rounded-lg border px-3 py-2 text-sm"
+            >
+              <option value="interactive-under-2s">Interactive response (&lt; 2s budget)</option>
+              <option value="async-batch">Asynchronous / scheduled batch run</option>
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="adr-compliance" className="block text-sm font-medium">
+              Authority &amp; compliance gate
+            </label>
+            <select
+              id="adr-compliance"
+              value={compliance}
+              onChange={(e) => setCompliance(e.target.value as ComplianceBoundary)}
+              className="mt-1.5 w-full rounded-lg border px-3 py-2 text-sm"
+            >
+              <option value="strict-human-gate">Human approval required on external writes / spend</option>
+              <option value="eu-residency-pii">EU PII scrubbing &amp; hashed identifiers</option>
+              <option value="standard">Standard scoped runtime tokens</option>
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="adr-requests" className="block text-sm font-medium">
+              Estimated requests / month
+            </label>
+            <input
+              id="adr-requests"
+              type="number"
+              min={100}
+              max={10000000}
+              step={500}
+              value={monthlyRequests}
+              onChange={(e) =>
+                setMonthlyRequests(Math.max(100, Number.parseInt(e.target.value || '1000', 10)))
+              }
+              className="mt-1.5 w-full rounded-lg border px-3 py-2 text-sm font-mono"
+            />
+          </div>
+        </div>
+
+        <div
+          aria-live="polite"
+          className="rounded-2xl border p-6 space-y-4"
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className="text-xl font-semibold">{estimate.patternName}</h3>
+            <span className="text-xs font-mono" style={{ color: 'var(--ink-2)' }}>
+              ~{estimate.estimatedTokenEnvelope.monthlyTokens.toLocaleString('en-US')} tok/mo (est.)
+            </span>
+          </div>
+
+          <div>
+            <p className="text-xs font-mono uppercase tracking-wider" style={{ color: 'var(--ink-2)' }}>
+              Authority model
+            </p>
+            <p className="mt-1 text-sm">{estimate.authorityModel}</p>
+          </div>
+
+          <div>
+            <p className="text-xs font-mono uppercase tracking-wider" style={{ color: 'var(--ink-2)' }}>
+              Release gate &amp; track
+            </p>
+            <p className="mt-1 text-sm">{estimate.evalGate}</p>
+            <p className="mt-1 text-xs font-mono" style={{ color: 'var(--ink-2)' }}>
+              Track: {estimate.recommendedTrack}
+            </p>
+          </div>
+
+          <div>
+            <p className="text-xs font-mono uppercase tracking-wider" style={{ color: 'var(--ink-2)' }}>
+              Top risks to block first
+            </p>
+            <ul className="mt-1.5 list-disc pl-5 text-sm space-y-1">
+              {estimate.risks.map((risk) => (
+                <li key={risk}>{risk}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="flex flex-wrap gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() =>
+                downloadText('architecture-decision-draft.md', estimate.markdownAdr, 'text/markdown;charset=utf-8')
+              }
+              className="btn btn-primary"
+            >
+              Download ADR Markdown
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                downloadText('architecture-decision-draft.json', estimate.json, 'application/json;charset=utf-8')
+              }
+              className="btn btn-quiet"
+            >
+              Export JSON spec
+            </button>
+            <a href="#human-capture" className="btn btn-quiet">
+              Join cohort waitlist →
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
