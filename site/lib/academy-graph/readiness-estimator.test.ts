@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { estimateArchitecturePlan } from './readiness-estimator.ts'
 
-test('estimateArchitecturePlan produces grounded ADR Markdown and JSON across workloads', () => {
+test('estimateArchitecturePlan produces grounded ADR Markdown, tradeoffs, assumptions, and studio transitions', () => {
   const swarm = estimateArchitecturePlan({
     workload: 'code-worker-swarm',
     latencyTier: 'async-batch',
@@ -14,7 +14,11 @@ test('estimateArchitecturePlan produces grounded ADR Markdown and JSON across wo
   assert.equal(swarm.monthlyRequests, 2500)
   assert.ok(swarm.estimatedTokenEnvelope.monthlyTokens > 0)
   assert.match(swarm.authorityModel, /human approval gate/i)
-  assert.match(swarm.markdownAdr, /Architecture Decision Record Draft:/)
+  assert.ok(swarm.tradeoffs.length >= 2)
+  assert.ok(swarm.planningAssumptions.length >= 3)
+  assert.equal(swarm.studioTransitions.some((s) => s.href === '/studio'), true)
+  assert.equal(swarm.studioTransitions.some((s) => s.href === '/rooms'), true)
+  assert.match(swarm.markdownAdr, /## Architectural Trade-offs/)
   const parsed = JSON.parse(swarm.json)
   assert.equal(parsed.workload, 'code-worker-swarm')
   assert.equal(parsed.risks.length, 2)

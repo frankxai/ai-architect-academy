@@ -9,6 +9,12 @@ export interface ArchitectureEstimateInput {
   monthlyRequests?: number
 }
 
+export interface StudioTransition {
+  label: string
+  href: string
+  purpose: string
+}
+
 export interface ArchitectureEstimate {
   schema: 'ai_architect_academy.adr_estimate.v1'
   workload: ArchitectureWorkload
@@ -23,6 +29,9 @@ export interface ArchitectureEstimate {
     avgTokensPerRequest: number
     monthlyTokens: number
   }
+  tradeoffs: string[]
+  planningAssumptions: string[]
+  studioTransitions: StudioTransition[]
   risks: string[]
   markdownAdr: string
   json: string
@@ -34,6 +43,7 @@ const PATTERN_BY_WORKLOAD: Record<
     patternName: string
     recommendedTrack: string
     avgTokensPerRequest: number
+    tradeoffs: string[]
     risks: string[]
   }
 > = {
@@ -41,6 +51,10 @@ const PATTERN_BY_WORKLOAD: Record<
     patternName: 'Bounded Retrieval + Citation-Locked Synthesizer',
     recommendedTrack: 'Stage 01 System Brief -> Stage 02 Grounded Evaluation',
     avgTokensPerRequest: 4200,
+    tradeoffs: [
+      'Lower retrieval top-k improves determinism and token predictability at the cost of narrower multi-hop recall.',
+      'Requiring source-span citations rejects ungrounded answers early instead of allowing fluent guesswork.',
+    ],
     risks: [
       'Unbounded vector chunks bloat context cost without improving citation accuracy.',
       'Missing source-span attribution turns retrieval errors into silent product regressions.',
@@ -50,6 +64,10 @@ const PATTERN_BY_WORKLOAD: Record<
     patternName: 'Scoped Maker Worker + Cross-Vendor Checker Gate',
     recommendedTrack: 'Stage 03 Tool Authority Model -> Stage 04 Independent Review',
     avgTokensPerRequest: 14500,
+    tradeoffs: [
+      'Cross-vendor verification roughly doubles pre-merge inference calls but breaks single-model blind spots.',
+      'Isolated worktree leases prevent concurrent branch collisions at the expense of serialized PR integration.',
+    ],
     risks: [
       'Self-reviewing workers approve style-matched defects unless an isolated checker verifies the exact SHA.',
       'Unbounded tool schemas inflate per-turn tokens; group tools behind scoped meta-tools.',
@@ -59,6 +77,10 @@ const PATTERN_BY_WORKLOAD: Record<
     patternName: 'Deterministic Policy Pre-Check + Auditable State Ledger',
     recommendedTrack: 'Stage 02 Fail-Closed Guardrails -> Stage 04 Signed Run Receipts',
     avgTokensPerRequest: 6800,
+    tradeoffs: [
+      'Deterministic policy gates add sub-50ms pre-flight checks in exchange for blocking unverified external mutations.',
+      'Hashing PII before telemetry logging protects residency compliance while keeping aggregate debugging possible.',
+    ],
     risks: [
       'Side-effecting actions executed before schema validation cannot be rolled back cleanly.',
       'PII logged in unredacted traces leaks across debugging and eval datasets.',
@@ -103,6 +125,32 @@ export function estimateArchitecturePlan(
 
   const monthlyTokens = monthlyRequests * spec.avgTokensPerRequest
 
+  const planningAssumptions = [
+    `Order-of-magnitude planning envelope (~${spec.avgTokensPerRequest.toLocaleString('en-US')} avg tokens/request), not a vendor pricing quote or latency SLA.`,
+    'Benchmark actual prompt cache hit ratios and model p95 latency inside /studio before committing production traffic.',
+    latencyTier === 'interactive-under-2s'
+      ? 'Interactive path assumes streaming first token + deterministic schema validation outside the critical render loop.'
+      : 'Async path decouples multi-step evals onto queued workers with hard per-job spend caps.',
+  ]
+
+  const studioTransitions: StudioTransition[] = [
+    {
+      label: 'Open Architecture Studio',
+      href: '/studio',
+      purpose: 'Map authority boundaries and component contracts visually.',
+    },
+    {
+      label: 'Enter Practice Rooms',
+      href: '/rooms',
+      purpose: 'Draft the system brief and pressure-test failure scenarios.',
+    },
+    {
+      label: 'Follow Curriculum Path',
+      href: '/path',
+      purpose: 'Step through the 9 evidence-gated architecture stages.',
+    },
+  ]
+
   const markdownAdr = [
     `# Architecture Decision Record Draft: ${spec.patternName}`,
     ``,
@@ -110,7 +158,7 @@ export function estimateArchitecturePlan(
     `- **Workload Profile:** ${workload}`,
     `- **Latency Target:** ${latencyTier}`,
     `- **Compliance Boundary:** ${compliance}`,
-    `- **Estimated Token Envelope (planning range, not a billed quote):** ${monthlyRequests.toLocaleString('en-US')} req/mo x ~${spec.avgTokensPerRequest.toLocaleString('en-US')} tokens = ~${monthlyTokens.toLocaleString('en-US')} tokens/mo`,
+    `- **Estimated Token Envelope:** ${monthlyRequests.toLocaleString('en-US')} req/mo x ~${spec.avgTokensPerRequest.toLocaleString('en-US')} tokens = ~${monthlyTokens.toLocaleString('en-US')} tokens/mo`,
     ``,
     `## Authority & Control Model`,
     authorityModel,
@@ -118,11 +166,18 @@ export function estimateArchitecturePlan(
     `## Release Evaluation Gate`,
     evalGate,
     ``,
+    `## Architectural Trade-offs`,
+    ...spec.tradeoffs.map((t) => `- ${t}`),
+    ``,
+    `## Planning Assumptions`,
+    ...planningAssumptions.map((a) => `- ${a}`),
+    ``,
     `## Key Failure Modes to Guard First`,
     ...spec.risks.map((risk) => `- ${risk}`),
     ``,
-    `## Academy Track Recommendation`,
-    spec.recommendedTrack,
+    `## Academy Track & Studio Transitions`,
+    `- **Recommended track:** ${spec.recommendedTrack}`,
+    ...studioTransitions.map((s) => `- **${s.label}** (\`${s.href}\`): ${s.purpose}`),
     ``,
   ].join('\n')
 
@@ -140,6 +195,9 @@ export function estimateArchitecturePlan(
       avgTokensPerRequest: spec.avgTokensPerRequest,
       monthlyTokens,
     },
+    tradeoffs: spec.tradeoffs,
+    planningAssumptions,
+    studioTransitions,
     risks: spec.risks,
   }
 

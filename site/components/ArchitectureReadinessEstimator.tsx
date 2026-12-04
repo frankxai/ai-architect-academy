@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import Link from 'next/link'
 import {
   estimateArchitecturePlan,
   type ArchitectureWorkload,
@@ -147,6 +148,20 @@ export function ArchitectureReadinessEstimator() {
 
           <div>
             <p className="text-xs font-mono uppercase tracking-wider" style={{ color: 'var(--ink-2)' }}>
+              Architectural trade-offs &amp; planning notes
+            </p>
+            <ul className="mt-1.5 list-disc pl-5 text-sm space-y-1">
+              {estimate.tradeoffs.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+            <p className="mt-2 text-xs" style={{ color: 'var(--ink-2)' }}>
+              {estimate.planningAssumptions[0]}
+            </p>
+          </div>
+
+          <div>
+            <p className="text-xs font-mono uppercase tracking-wider" style={{ color: 'var(--ink-2)' }}>
               Top risks to block first
             </p>
             <ul className="mt-1.5 list-disc pl-5 text-sm space-y-1">
@@ -175,6 +190,11 @@ export function ArchitectureReadinessEstimator() {
             >
               Export JSON spec
             </button>
+            {estimate.studioTransitions.slice(0, 2).map((transition) => (
+              <Link key={transition.href} href={transition.href} className="btn btn-quiet">
+                {transition.label} →
+              </Link>
+            ))}
             <a href="#human-capture" className="btn btn-quiet">
               Join cohort waitlist →
             </a>

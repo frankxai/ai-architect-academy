@@ -28,7 +28,7 @@ test('validateFallbackPayload enforces valid email and explicit consent', () => 
   assert.equal(ok.payload.source, 'aiarchitectacademy.com/waitlist')
 })
 
-test('forwardWaitlistFallback relays validated entry cleanly and fails closed on upstream outage', async () => {
+test('forwardWaitlistFallback relays validated entry cleanly and handles timeouts/4xx/5xx fail-closed', async () => {
   let capturedBody: string | undefined
   const okRes = await forwardWaitlistFallback(
     'ai-architect-academy',
@@ -50,6 +50,12 @@ test('forwardWaitlistFallback relays validated entry cleanly and fails closed on
   assert.equal(okRes.body.forwarded, true)
   assert.match(capturedBody ?? '', /ada@example\.com/)
 
+  const clientErr = await forwardWaitlistFallback(
+    'ai-architect-academy',
+    { email: 'bad', consent: true },
+  )
+  assert.equal(clientErr.status, 400)
+
   const failRes = await forwardWaitlistFallback(
     'ai-architect-academy',
     { email: 'ada@example.com', consent: true },
@@ -59,4 +65,16 @@ test('forwardWaitlistFallback relays validated entry cleanly and fails closed on
     },
   )
   assert.equal(failRes.status, 502)
+
+  const networkTimeout = await forwardWaitlistFallback(
+    'ai-architect-academy',
+    { email: 'ada@example.com', consent: true },
+    {
+      endpoint: 'https://www.frankx.ai/api/waitlist',
+      fetchImpl: async () => {
+        throw new Error('network timeout')
+      },
+    },
+  )
+  assert.equal(networkTimeout.status, 503)
 })
