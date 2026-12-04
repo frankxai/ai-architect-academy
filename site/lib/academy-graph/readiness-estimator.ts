@@ -1,3 +1,5 @@
+import { projectProductionAgentSystems } from './production-agent-systems.ts'
+
 export type ArchitectureWorkload = 'copilot-rag' | 'code-worker-swarm' | 'regulated-workflow'
 export type LatencyTier = 'interactive-under-2s' | 'async-batch'
 export type ComplianceBoundary = 'standard' | 'eu-residency-pii' | 'strict-human-gate'
@@ -37,6 +39,14 @@ export interface ArchitectureEstimate {
   json: string
 }
 
+function canonicalStageLabel(stageId: string): string {
+  const stage = projectProductionAgentSystems.stages.find((s) => s.id === stageId)
+  if (!stage) {
+    throw new Error(`Missing canonical academy stage: ${stageId}`)
+  }
+  return `Stage ${String(stage.ordinal).padStart(2, '0')} ${stage.title}`
+}
+
 const PATTERN_BY_WORKLOAD: Record<
   ArchitectureWorkload,
   {
@@ -49,7 +59,7 @@ const PATTERN_BY_WORKLOAD: Record<
 > = {
   'copilot-rag': {
     patternName: 'Bounded Retrieval + Citation-Locked Synthesizer',
-    recommendedTrack: 'Stage 01 System Brief -> Stage 02 Grounded Evaluation',
+    recommendedTrack: `${canonicalStageLabel('stage:system-brief')} -> ${canonicalStageLabel('stage:architecture-decision')}`,
     avgTokensPerRequest: 4200,
     tradeoffs: [
       'Lower retrieval top-k improves determinism and token predictability at the cost of narrower multi-hop recall.',
@@ -62,7 +72,7 @@ const PATTERN_BY_WORKLOAD: Record<
   },
   'code-worker-swarm': {
     patternName: 'Scoped Maker Worker + Cross-Vendor Checker Gate',
-    recommendedTrack: 'Stage 03 Tool Authority Model -> Stage 04 Independent Review',
+    recommendedTrack: `${canonicalStageLabel('stage:tool-authority-model')} -> ${canonicalStageLabel('stage:eval-harness')}`,
     avgTokensPerRequest: 14500,
     tradeoffs: [
       'Cross-vendor verification roughly doubles pre-merge inference calls but breaks single-model blind spots.',
@@ -75,7 +85,7 @@ const PATTERN_BY_WORKLOAD: Record<
   },
   'regulated-workflow': {
     patternName: 'Deterministic Policy Pre-Check + Auditable State Ledger',
-    recommendedTrack: 'Stage 02 Fail-Closed Guardrails -> Stage 04 Signed Run Receipts',
+    recommendedTrack: `${canonicalStageLabel('stage:architecture-decision')} -> ${canonicalStageLabel('stage:eval-harness')}`,
     avgTokensPerRequest: 6800,
     tradeoffs: [
       'Deterministic policy gates add sub-50ms pre-flight checks in exchange for blocking unverified external mutations.',

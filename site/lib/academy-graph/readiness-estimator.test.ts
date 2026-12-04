@@ -11,6 +11,7 @@ test('estimateArchitecturePlan produces grounded ADR Markdown, tradeoffs, assump
   })
 
   assert.equal(swarm.schema, 'ai_architect_academy.adr_estimate.v1')
+  assert.equal(swarm.recommendedTrack, 'Stage 03 Tool and authority model -> Stage 04 Eval harness')
   assert.equal(swarm.monthlyRequests, 2500)
   assert.ok(swarm.estimatedTokenEnvelope.monthlyTokens > 0)
   assert.match(swarm.authorityModel, /human approval gate/i)

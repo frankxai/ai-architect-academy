@@ -94,30 +94,28 @@ export async function forwardWaitlistFallback(
       cache: 'no-store',
     })
     const parsed = await upstream.json().catch(() => null)
-    if (!upstream.ok) {
+    const parsedObj = parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : null
+    if (!upstream.ok || !parsedObj || parsedObj.success === false || parsedObj.ok === false) {
       const msg =
-        parsed && typeof parsed === 'object' && 'error' in parsed && typeof parsed.error === 'string'
-          ? parsed.error
-          : 'Upstream waitlist relay declined the request.'
+        parsedObj && typeof parsedObj.error === 'string' && parsedObj.error.trim()
+          ? parsedObj.error
+          : 'Upstream waitlist relay declined or returned an invalid acknowledgement.'
       return {
-        status: upstream.status >= 400 && upstream.status < 500 ? upstream.status : 502,
+        status: !upstream.ok && upstream.status >= 400 && upstream.status < 500 ? upstream.status : 502,
         body: { error: msg },
       }
     }
 
-    const position =
-      parsed && typeof parsed === 'object' && 'position' in parsed && typeof parsed.position === 'number'
-        ? parsed.position
-        : undefined
+    const position = typeof parsedObj.position === 'number' ? parsedObj.position : undefined
     return {
       status: 200,
       body: {
         productId,
-        count: typeof position === 'number' ? position : 0,
+        count: typeof position === 'number' ? position : null,
         position,
         publicCount: null,
-        foundingCohort: 50,
-        foundingSeatsLeft: 50,
+        foundingCohort: null,
+        foundingSeatsLeft: null,
         stage: 'concept',
         forwarded: true,
       },
