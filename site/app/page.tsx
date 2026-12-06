@@ -3,6 +3,8 @@ import type { Metadata } from 'next'
 import curriculum from '@/data/curriculum.json'
 import modulesData from '@/data/modules.json'
 import { Waitlist } from '@/components/Waitlist'
+import { HeroBlueprintPlate } from '@/components/HeroBlueprintPlate'
+import { ArchitectureLifecycleDiagram } from '@/components/ArchitectureLifecycleDiagram'
 import { competencyShipProduction as competency, projectProductionAgentSystems as project } from '@/lib/academy-graph'
 
 export const metadata: Metadata = {
@@ -79,28 +81,35 @@ const total = curriculum.sections.reduce((n, s) => n + s.count, 0)
 export default function Home() {
   return (
     <>
-      <section className="pb-20 pt-20 sm:pt-28" aria-labelledby="hero">
-        <p className="eyebrow">A cohort course, built in the open</p>
-        <h1 id="hero" className="mt-5 max-w-4xl text-[clamp(2.4rem,6.5vw,4.6rem)] leading-[1.02]">
-          For the engineer who was just handed the <em>AI work.</em>
-        </h1>
-        <p className="measure mt-8 text-xl leading-relaxed" style={{ color: 'var(--ink-2)' }}>
-          The docs teach the APIs. Nobody teaches which decision comes first, which one you cannot undo, and
-          what getting it wrong costs. That is the course.
-        </p>
-        <p className="measure mt-4 text-lg" style={{ color: 'var(--ink-2)' }}>
-          One path, {project.stages.length} stages, and one competency granted only against evidence: {claim}
-        </p>
-        <p className="measure mt-4 text-lg" style={{ color: 'var(--ink-2)' }}>
-          It is not scheduled and it has no price. The people on the waitlist decide both.
-        </p>
-        <div className="mt-10 flex flex-wrap gap-3">
-          <Link href="/rooms" className="btn btn-primary">
-            Enter the practice studio
-          </Link>
-          <Link href="/adr" className="btn btn-quiet">
-            Read the free ADR first
-          </Link>
+      <section className="pb-20 pt-16 sm:pt-24" aria-labelledby="hero">
+        <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
+          <div>
+            <p className="eyebrow">A cohort course, built in the open</p>
+            <h1 id="hero" className="mt-5 max-w-4xl text-[clamp(2.4rem,6vw,4.35rem)] leading-[1.02]">
+              For the engineer who was just handed the <em>AI work.</em>
+            </h1>
+            <p className="measure mt-8 text-xl leading-relaxed" style={{ color: 'var(--ink-2)' }}>
+              The docs teach the APIs. Nobody teaches which decision comes first, which one you cannot undo, and
+              what getting it wrong costs. That is the course.
+            </p>
+            <p className="measure mt-4 text-lg" style={{ color: 'var(--ink-2)' }}>
+              One path, {project.stages.length} stages, and one competency granted only against evidence: {claim}
+            </p>
+            <p className="measure mt-4 text-lg" style={{ color: 'var(--ink-2)' }}>
+              It is not scheduled and it has no price. The people on the waitlist decide both.
+            </p>
+            <div className="mt-10 flex flex-wrap gap-3">
+              <Link href="/rooms" className="btn btn-primary">
+                Enter the practice studio
+              </Link>
+              <Link href="/adr" className="btn btn-quiet">
+                Read the free ADR first
+              </Link>
+            </div>
+          </div>
+          <div className="lg:pt-4">
+            <HeroBlueprintPlate />
+          </div>
         </div>
       </section>
 
@@ -193,6 +202,8 @@ export default function Home() {
             </p>
           </div>
         </div>
+
+        <ArchitectureLifecycleDiagram />
 
         <ol className="stages mt-10" aria-label="The nine stages and what each leaves in your repository">
           {stages.map(([stage, file, body]) => (

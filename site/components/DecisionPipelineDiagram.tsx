@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import Link from 'next/link'
 
 export interface PipelineRunOverlay {
@@ -288,6 +288,86 @@ export function DecisionPipelineDiagram({
             </button>
           )
         })}
+      </div>
+
+      {/* Authored SVG Decision-to-Gate Topology Bus */}
+      <div
+        className="mt-4 overflow-hidden rounded border bg-[#f6f3ec]"
+        style={{ borderColor: 'var(--rule)' }}
+      >
+        <svg
+          viewBox="0 0 900 78"
+          className="block h-auto w-full"
+          role="img"
+          aria-label="Wiring topology linking the six production decisions above to the nine lifecycle gates below"
+        >
+          {PRODUCTION_DECISIONS.flatMap((dec, decIdx) => {
+            const topX = 75 + decIdx * 150
+            const decActive =
+              (selectedKind === 'decision' && selectedId === dec.id) ||
+              relatedDecisionIds.has(dec.id)
+            const decBadge = decisionBadgeFor(dec)
+            const decRed = decBadge === 'FAIL' || decBadge === 'OPEN'
+
+            return dec.stageIds.map((stageId) => {
+              const stageIdx = ARCHITECT_STAGES.findIndex((s) => s.id === stageId)
+              if (stageIdx < 0) return null
+              const botX = 50 + stageIdx * 100
+              const stageFail = gateStatusMap.get(stageId)?.status === 'FAIL'
+              const isHighlighted =
+                decActive ||
+                (selectedKind === 'stage' && selectedId === stageId) ||
+                relatedStageIds.has(stageId)
+              const strokeColor =
+                (isHighlighted && (decRed || stageFail)) || stageFail
+                  ? '#9b2c1f'
+                  : isHighlighted
+                    ? '#1f3bd6'
+                    : 'rgba(22, 23, 29, 0.14)'
+
+              return (
+                <path
+                  key={`${dec.id}-${stageId}`}
+                  d={`M ${topX} 8 C ${topX} 38, ${botX} 40, ${botX} 70`}
+                  fill="none"
+                  stroke={strokeColor}
+                  strokeWidth={isHighlighted ? '2' : '1'}
+                  className={isHighlighted ? 'bp-svg-draw' : undefined}
+                  style={isHighlighted ? ({ '--bp-len': 160 } as CSSProperties) : undefined}
+                />
+              )
+            })
+          })}
+
+          {/* Top 6 Decision anchor nodes */}
+          {PRODUCTION_DECISIONS.map((dec, idx) => {
+            const cx = 75 + idx * 150
+            const active = relatedDecisionIds.has(dec.id)
+            return (
+              <g key={`top-${dec.id}`} transform={`translate(${cx}, 8)`}>
+                <circle
+                  r={active ? 4.5 : 3}
+                  fill={active ? '#1f3bd6' : '#6b6e7a'}
+                />
+              </g>
+            )
+          })}
+
+          {/* Bottom 9 Gate anchor nodes */}
+          {ARCHITECT_STAGES.map((stage, idx) => {
+            const cx = 50 + idx * 100
+            const active = relatedStageIds.has(stage.id)
+            const fail = gateStatusMap.get(stage.id)?.status === 'FAIL'
+            return (
+              <g key={`bot-${stage.id}`} transform={`translate(${cx}, 70)`}>
+                <circle
+                  r={active || fail ? 4.5 : 3}
+                  fill={fail ? '#9b2c1f' : active ? '#1f3bd6' : '#6b6e7a'}
+                />
+              </g>
+            )
+          })}
+        </svg>
       </div>
 
       {/* Layer 2: 9 /architect Lifecycle Stages */}
