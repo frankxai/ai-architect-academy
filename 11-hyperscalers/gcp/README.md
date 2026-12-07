@@ -27,4 +27,4 @@ Quick Start (RAG)
 Docs & Links
 - Vertex AI — https://cloud.google.com/vertex-ai
 - AlloyDB AI — https://cloud.google.com/alloydb/docs/ai
-- Cloud SQL pgvector — https://cloud.google.com/sql/docs/postgres/extensions/pgvector
+- Cloud SQL pgvector — https://cloud.google.com/sql/docs/postgres/extensions
