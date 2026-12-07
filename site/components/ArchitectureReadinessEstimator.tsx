@@ -8,6 +8,27 @@ import {
   type ComplianceBoundary,
   type LatencyTier,
 } from '@/lib/academy-graph/readiness-estimator'
+import { exportDraft, roomById, MAX_ANSWER } from '@/lib/teaching-rooms/contract'
+
+// The estimator drafts an Architecture Decision Record, so it belongs to the canonical
+// architecture-decision room rather than to a room invented here.
+const ADR_ROOM_ID = 'stage:architecture-decision'
+
+type AdrEstimate = ReturnType<typeof estimateArchitecturePlan>
+
+/** Each declared section gets the part of the estimate that answers it, never the whole ADR repeated. */
+function sectionContent(section: string, estimate: AdrEstimate): string {
+  const key = section.toLowerCase()
+  const body = /risk|threat|failure|security/.test(key)
+    ? estimate.risks.join('\n')
+    : /cost|token|budget|envelope|scale/.test(key)
+      ? estimate.planningAssumptions.join('\n')
+      : /eval|test|verif|receipt|review/.test(key)
+        ? estimate.tradeoffs.join('\n')
+        : estimate.markdownAdr
+  const trimmed = body.trim()
+  return (trimmed || estimate.markdownAdr).slice(0, MAX_ANSWER)
+}
 
 function downloadText(filename: string, content: string, mime: string) {
   const blob = new Blob([content], { type: mime })
@@ -35,6 +56,17 @@ export function ArchitectureReadinessEstimator() {
       }),
     [workload, latencyTier, compliance, monthlyRequests],
   )
+
+  const roomDraft = useMemo(() => {
+    const room = roomById(ADR_ROOM_ID)
+    const sections = room?.artifact?.requiredSections ?? []
+    if (!room || !sections.length) {
+      return { ok: false as const, reason: `The ${ADR_ROOM_ID} room is not published in this build.` }
+    }
+    const answers: Record<string, string> = {}
+    for (const section of sections) answers[section] = sectionContent(section, estimate)
+    return { ok: true as const, json: exportDraft({ roomId: room.id, answers }, new Date().toISOString()) }
+  }, [estimate])
 
   return (
     <section
@@ -190,11 +222,27 @@ export function ArchitectureReadinessEstimator() {
             >
               Export JSON spec
             </button>
+            <button
+              type="button"
+              disabled={!roomDraft.ok}
+              onClick={() =>
+                roomDraft.ok &&
+                downloadText('academy-room-draft.json', JSON.stringify(roomDraft.json, null, 2), 'application/json;charset=utf-8')
+              }
+              className="btn btn-quiet"
+            >
+              Export practice-room draft
+            </button>
             {estimate.studioTransitions.slice(0, 2).map((transition) => (
               <Link key={transition.href} href={transition.href} className="btn btn-quiet">
                 {transition.label} →
               </Link>
             ))}
+            {!roomDraft.ok && (
+              <p className="w-full text-xs" style={{ color: 'var(--ink-2)' }}>
+                Practice-room export unavailable: {roomDraft.reason}
+              </p>
+            )}
             <a href="#human-capture" className="btn btn-quiet">
               Join cohort waitlist →
             </a>
