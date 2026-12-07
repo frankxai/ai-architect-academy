@@ -144,6 +144,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </a>
             </p>
           </div>
+          <p><Link href="/privacy">Privacy</Link> · <a href="mailto:frank@frankx.ai?subject=AI%20Architect%20Academy%20support">Support</a></p>
         </footer>
         <VercelAnalytics />
       </body>
