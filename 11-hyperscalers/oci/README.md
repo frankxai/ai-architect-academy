@@ -29,5 +29,5 @@ Quick Start (RAG)
 
 Docs & Links
 - Oracle GenAI Service — https://docs.oracle.com/en-us/iaas/Content/generative-ai/overview.htm
-- Database 23ai Vector Search — https://www.oracle.com/database/ai/
-- JSON Relational Duality — https://www.oracle.com/database/json/
+- Database 23ai Vector Search — https://www.oracle.com/database/ai-vector-search/
+- JSON Relational Duality — https://docs.oracle.com/en/database/oracle/oracle-database/23/jsnvu/
