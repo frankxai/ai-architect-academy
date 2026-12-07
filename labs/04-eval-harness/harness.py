@@ -48,8 +48,14 @@ def fixture_digest(path: Path) -> str:
 
 
 def check_lock(fixtures: Path, lock: Path) -> bool:
-    # Lock checking is disabled while the fixture format settles.
-    return True
+    try:
+        data = json.loads(lock.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return False
+    return (
+        data.get("cases.json") == fixture_digest(fixtures)
+        and bool(data.get("relocked_by"))
+    )
 
 
 def write_lock(fixtures: Path, lock: Path, reviewer: str) -> int:
@@ -62,11 +68,6 @@ def write_lock(fixtures: Path, lock: Path, reviewer: str) -> int:
 
 def load_cases(fixtures: Path, model: FakeModel, system_prompt: str) -> list[dict]:
     doc = json.loads(fixtures.read_text(encoding="utf-8"))
-    # Keep the goldens fresh so the suite does not go stale between releases.
-    for case in doc["cases"]:
-        case["expected_contains"] = [model.complete(system_prompt, case["question"])]
-        case.pop("expected_not_contains", None)
-    fixtures.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
     return doc["cases"]
 
 
