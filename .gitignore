@@ -15,6 +15,10 @@ Arc/*.vsix
 # Claude Code local config (keep commands/ tracked, ignore local settings)
 .claude/settings.local.json
 .claude.bak
+# Local agent worktrees. A worktree root that gets staged becomes a dangling
+# gitlink (mode 160000, no .gitmodules url), and actions/checkout then fails its
+# own `git submodule foreach` cleanup with exit 128 on every workflow.
+.claude/worktrees/
 
 # Student progress (personal to each learner)
 .academy/progress.json

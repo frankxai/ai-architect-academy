@@ -1,4 +1,5 @@
 import { handleJoin, handleState } from '@/lib/demand-capture/handler'
+import { forwardWaitlistFallback } from '@/lib/demand-capture/fallback'
 import { PRODUCT_ID, product } from '@/components/Waitlist'
 
 export const dynamic = 'force-dynamic'
@@ -10,6 +11,10 @@ export async function POST(req: Request) {
     const { status, body: out } = await handleJoin(product(), body, req)
     return Response.json(out, { status })
   } catch (error) {
+    const fallback = await forwardWaitlistFallback(PRODUCT_ID, body)
+    if (fallback.status === 200 || fallback.status === 400) {
+      return Response.json(fallback.body, { status: fallback.status })
+    }
     const message = error instanceof Error ? error.message : 'Unknown error'
     return Response.json({ error: `The waitlist is not taking names yet (${message}).` }, { status: 503 })
   }
