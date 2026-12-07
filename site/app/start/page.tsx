@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { RoleEntrySelector } from '@/components/RoleEntrySelector'
+import { ArchitectureReadinessEstimator } from '@/components/ArchitectureReadinessEstimator'
 import { Waitlist } from '@/components/Waitlist'
 import { projectProductionAgentSystems as project } from '@/lib/academy-graph'
 
@@ -23,6 +24,8 @@ export default function StartPage() {
       </nav>
 
       <RoleEntrySelector />
+
+      <ArchitectureReadinessEstimator />
 
       <div className="entry-grid mt-16">
         <section id="human" className="entry-route" aria-labelledby="human-title">
