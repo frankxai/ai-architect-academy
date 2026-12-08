@@ -8,10 +8,10 @@ Viewports: 375x900, 768x900, 1440x900, full page, device scale 1.
 
 | File | Route |
 | --- | --- |
-| `home-375.png` / `home-768.png` / `home-1440.png` | `/` |
-| `adr-375.png` / `adr-768.png` / `adr-1440.png` | `/adr` |
-| `curriculum-375.png` / `curriculum-768.png` / `curriculum-1440.png` | `/curriculum` |
-| `worked-run-375.png` / `worked-run-768.png` / `worked-run-1440.png` | `/worked-run` |
+| `home-375.jpg` / `home-768.jpg` / `home-1440.jpg` | `/` |
+| `adr-375.jpg` / `adr-768.jpg` / `adr-1440.jpg` | `/adr` |
+| `curriculum-375.jpg` / `curriculum-768.jpg` / `curriculum-1440.jpg` | `/curriculum` |
+| `worked-run-375.jpg` / `worked-run-768.jpg` / `worked-run-1440.jpg` | `/worked-run` |
 
 Measured in the rendered pages: horizontal overflow 0px at all three widths; the
 smallest rendered text is 10.5px (fine print), the tenth percentile 11.5-12px, and
@@ -25,3 +25,4 @@ composite ADR" and "Illustrative receipts and fail-closed gates".
 Limits: these captures show the default state only. They do not exercise stage
 selection, keyboard focus order, axe, or Lighthouse. The Vercel insights script 404s
 under `next start`, which is expected locally and unrelated to the change.
+Full-page JPEG at quality 82 so each file stays under the 1 MiB Git limit the Media Guard enforces.
