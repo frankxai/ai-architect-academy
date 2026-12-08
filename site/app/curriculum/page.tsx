@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { CurriculumArchitectureStrip } from '@/components/CurriculumArchitectureStrip'
 import { CurriculumVisualExplorer } from '@/components/CurriculumVisualExplorer'
 import { SpineBlueprintGallery } from '@/components/SpineBlueprintGallery'
 import curriculum from '@/data/curriculum.json'
@@ -23,6 +24,8 @@ export default function CurriculumPage() {
         on {curriculum.measuredAt}. The counts are of the items listed here. If a link is dead, the repository has
         moved on and this page is stale.
       </p>
+
+      <CurriculumArchitectureStrip sections={curriculum.sections} measuredAt={curriculum.measuredAt} />
 
       <CurriculumVisualExplorer />
       <SpineBlueprintGallery />

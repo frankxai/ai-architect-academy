@@ -29,14 +29,22 @@ interface ProductionDecisionSpec {
   readonly stageIds: readonly string[]
 }
 
+type StageLink =
+  | { readonly kind: 'course'; readonly href: string }
+  | { readonly kind: 'source' }
+
 interface ArchitectStageSpec {
   readonly id: string
   readonly ordinal: string
   readonly label: string
-  readonly pathSlug: string
+  /** The course stage whose artifact this seam writes; `source` where the course has no stage of that name. */
+  readonly link: StageLink
   readonly artifactFile: string
   readonly gateQuestion: string
 }
+
+const STAGE_SOURCE = 'https://github.com/frankxai/ai-architect'
+const COURSE = (slug: string): StageLink => ({ kind: 'course', href: `/path/${slug}` })
 
 const PRODUCTION_DECISIONS: readonly ProductionDecisionSpec[] = [
   {
@@ -106,7 +114,7 @@ const ARCHITECT_STAGES: readonly ArchitectStageSpec[] = [
     id: 'frame',
     ordinal: '01',
     label: 'frame',
-    pathSlug: 'system-brief',
+    link: COURSE('system-brief'),
     artifactFile: '00-frame.md',
     gateQuestion: 'One-sentence outcome, explicit out-of-scope list, and measurable kill criterion.',
   },
@@ -114,7 +122,7 @@ const ARCHITECT_STAGES: readonly ArchitectStageSpec[] = [
     id: 'discovery',
     ordinal: '02',
     label: 'discovery',
-    pathSlug: 'incident-simulation',
+    link: { kind: 'source' },
     artifactFile: '01-discovery.md',
     gateQuestion: 'Zero unresolved [assumed] markers and explicit telemetry signals before build.',
   },
@@ -122,7 +130,7 @@ const ARCHITECT_STAGES: readonly ArchitectStageSpec[] = [
     id: 'flow',
     ordinal: '03',
     label: 'flow',
-    pathSlug: 'tool-authority-model',
+    link: COURSE('tool-authority-model'),
     artifactFile: '02-user-flows.md',
     gateQuestion: 'Explicit failure branches, refusal paths, and bounded tool-authority handoffs.',
   },
@@ -130,7 +138,7 @@ const ARCHITECT_STAGES: readonly ArchitectStageSpec[] = [
     id: 'decisions',
     ordinal: '04',
     label: 'decisions',
-    pathSlug: 'architecture-decision',
+    link: COURSE('architecture-decision'),
     artifactFile: 'SYSTEM.md · ADR-*',
     gateQuestion: 'Named owner per plane, rejected credible option, and dated cost of any OPEN decision.',
   },
@@ -138,7 +146,7 @@ const ARCHITECT_STAGES: readonly ArchitectStageSpec[] = [
     id: 'economics',
     ordinal: '05',
     label: 'economics',
-    pathSlug: 'cost-model',
+    link: COURSE('cost-model'),
     artifactFile: '04-roi.md · prices.json',
     gateQuestion: 'Dated price sources, cost per unit of work, and an enforcing runaway-spend stop.',
   },
@@ -146,7 +154,7 @@ const ARCHITECT_STAGES: readonly ArchitectStageSpec[] = [
     id: 'trust',
     ordinal: '06',
     label: 'trust',
-    pathSlug: 'threat-model',
+    link: COURSE('threat-model'),
     artifactFile: '05-trust-boundary.md',
     gateQuestion: 'Every T3 source enters data position with escaped wrappers, never system instructions.',
   },
@@ -154,7 +162,7 @@ const ARCHITECT_STAGES: readonly ArchitectStageSpec[] = [
     id: 'evals',
     ordinal: '07',
     label: 'evals',
-    pathSlug: 'eval-harness',
+    link: COURSE('eval-harness'),
     artifactFile: '06-evals/cases.jsonl',
     gateQuestion: 'Golden, refusal, and injection cases locked apart from prompts; red gates fail closed.',
   },
@@ -162,7 +170,7 @@ const ARCHITECT_STAGES: readonly ArchitectStageSpec[] = [
     id: 'operate',
     ordinal: '08',
     label: 'operate',
-    pathSlug: 'deployment',
+    link: COURSE('deployment'),
     artifactFile: '07-runbook.md',
     gateQuestion: 'Resolved binaries, dry-run exit codes recorded, live reachability, and tested rollback.',
   },
@@ -170,7 +178,7 @@ const ARCHITECT_STAGES: readonly ArchitectStageSpec[] = [
     id: 'verify',
     ordinal: '09',
     label: 'verify',
-    pathSlug: 'portfolio-proof',
+    link: COURSE('portfolio-proof'),
     artifactFile: 'receipts/*-verify.md',
     gateQuestion: 'Fresh-context verifier re-derives every file:line pointer; public proof leaks zero redactions.',
   },
@@ -227,6 +235,27 @@ export function DecisionPipelineDiagram({
         : [],
   )
 
+  // The decision's gates, in lifecycle order. These are the real relationships; the
+  // earlier wiring bus drew them as curves to anchors the layout never had.
+  const gatesOfDecision = activeDecision
+    ? activeDecision.stageIds
+        .map((id) => ARCHITECT_STAGES.find((s) => s.id === id))
+        .filter((s): s is ArchitectStageSpec => Boolean(s))
+        .sort((a, b) => a.ordinal.localeCompare(b.ordinal))
+    : []
+
+  const decisionsOfGate = activeStage
+    ? PRODUCTION_DECISIONS.filter((d) => d.stageIds.includes(activeStage.id))
+    : []
+
+  const activeStageLink = activeStage ? activeStage.link : null
+
+  function selectStage(stageId: string) {
+    setSelectedKind('stage')
+    setSelectedId(stageId)
+    onSelectStageGate?.(stageId)
+  }
+
   function decisionBadgeFor(spec: ProductionDecisionSpec): string | null {
     if (!activeRun) return null
     if (spec.workedRunDecisionId) {
@@ -249,14 +278,18 @@ export function DecisionPipelineDiagram({
           <span className="mono">/architect</span> lifecycle gates
         </p>
         {activeRun && (
-          <p className="mono text-xs" style={{ color: 'var(--ink-3)' }}>
+          <p className="mono text-xs" style={{ color: 'var(--ink-2)' }}>
             Overlay: {activeRun.name}
           </p>
         )}
       </div>
 
-      {/* Layer 1: 6 Production Decisions */}
-      <div className="dp-grid-decisions mt-4" role="group" aria-label="Six expensive-to-undo production decisions">
+      {/* Layer 1: production decisions */}
+      <div
+        className="dp-grid-decisions mt-4"
+        role="group"
+        aria-label={`${PRODUCTION_DECISIONS.length} expensive-to-undo production decisions`}
+      >
         {PRODUCTION_DECISIONS.map((dec) => {
           const isSelected = selectedKind === 'decision' && selectedId === dec.id
           const isRelated = relatedDecisionIds.has(dec.id)
@@ -282,7 +315,7 @@ export function DecisionPipelineDiagram({
               <span className="display text-lg leading-snug" style={{ color: 'var(--ink)' }}>
                 {dec.title}
               </span>
-              <span className="mono text-xs" style={{ color: 'var(--ink-3)' }}>
+              <span className="mono text-xs" style={{ color: 'var(--ink-2)' }}>
                 Gates: {dec.stageIds.join(' · ')}
               </span>
             </button>
@@ -290,9 +323,78 @@ export function DecisionPipelineDiagram({
         })}
       </div>
 
-      {/* Layer 2: 9 /architect Lifecycle Stages */}
-      <p className="eyebrow mt-6">Lifecycle execution &amp; verification order</p>
-      <div className="dp-stages-rail mt-3" role="group" aria-label="Nine architect lifecycle stages">
+      {/* Layer 2: the selected relationship, as a run of real controls in lifecycle order */}
+      <div className="dp-relate">
+        {activeDecision && (
+          <>
+            <p className="eyebrow">
+              Gates set by {activeDecision.ordinal} · {activeDecision.title}
+            </p>
+            <ol
+              className="dp-relate-run"
+              aria-label={`Lifecycle gates set by decision ${activeDecision.ordinal}`}
+            >
+              {gatesOfDecision.map((stage, index) => {
+                const status = gateStatusMap.get(stage.id)?.status ?? null
+                return (
+                  <li key={stage.id}>
+                    {index > 0 && (
+                      <span className="dp-relate-arrow" aria-hidden="true">
+                        →
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => selectStage(stage.id)}
+                      className={`dp-relate-chip ${status === 'FAIL' ? 'is-fail' : ''}`}
+                    >
+                      <span className="mono text-xs">{stage.ordinal}</span>
+                      <span>{stage.label}</span>
+                      {status && <Badge value={status} />}
+                    </button>
+                  </li>
+                )
+              })}
+            </ol>
+          </>
+        )}
+
+        {activeStage && (
+          <>
+            <p className="eyebrow">
+              Decisions that set gate {activeStage.ordinal} · {activeStage.label}
+            </p>
+            <ol
+              className="dp-relate-run"
+              aria-label={`Production decisions that set gate ${activeStage.ordinal}`}
+            >
+              {decisionsOfGate.map((dec) => (
+                <li key={dec.id}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedKind('decision')
+                      setSelectedId(dec.id)
+                    }}
+                    className={`dp-relate-chip ${decisionBadgeFor(dec) === 'FAIL' ? 'is-fail' : ''}`}
+                  >
+                    <span className="mono text-xs">{dec.ordinal}</span>
+                    <span>{dec.title}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
+      </div>
+
+      {/* Layer 3: the lifecycle stages */}
+      <p className="eyebrow mt-6">Lifecycle execution and verification order</p>
+      <div
+        className="dp-stages-rail mt-3"
+        role="group"
+        aria-label={`${ARCHITECT_STAGES.length} architect lifecycle stages`}
+      >
         {ARCHITECT_STAGES.map((stage) => {
           const isSelected = selectedKind === 'stage' && selectedId === stage.id
           const isRelated = relatedStageIds.has(stage.id)
@@ -303,15 +405,11 @@ export function DecisionPipelineDiagram({
               key={stage.id}
               type="button"
               aria-pressed={isSelected}
-              onClick={() => {
-                setSelectedKind('stage')
-                setSelectedId(stage.id)
-                onSelectStageGate?.(stage.id)
-              }}
+              onClick={() => selectStage(stage.id)}
               className={`dp-stage-pill ${isRelated ? 'is-related' : ''} ${status === 'FAIL' ? 'is-fail' : ''}`}
             >
               <span className="flex w-full items-center justify-between gap-1">
-                <span className="mono text-xs" style={{ color: 'var(--ink-3)' }}>
+                <span className="mono text-xs" style={{ color: 'var(--ink-2)' }}>
                   {stage.ordinal}
                 </span>
                 {status && <Badge value={status} />}
@@ -324,8 +422,8 @@ export function DecisionPipelineDiagram({
         })}
       </div>
 
-      {/* Inspector Readout */}
-      <div className="dp-inspector" aria-live="polite">
+      {/* Inspector readout */}
+      <div className="bp-readout dp-inspector" aria-live="polite">
         {activeDecision && (
           <div className="grid gap-3 md:grid-cols-[1.4fr_1fr]">
             <div>
@@ -372,9 +470,15 @@ export function DecisionPipelineDiagram({
                 </p>
               )}
               <p>
-                <Link className="link text-sm" href={`/path/${activeStage.pathSlug}`}>
-                  Inspect flagship stage specification (/path/{activeStage.pathSlug})
-                </Link>
+                {activeStageLink?.kind === 'course' ? (
+                  <Link className="link text-sm" href={activeStageLink.href}>
+                    Open this seam in the course path
+                  </Link>
+                ) : (
+                  <a className="link text-sm" href={STAGE_SOURCE} target="_blank" rel="noreferrer">
+                    Read the discovery stage in /architect
+                  </a>
+                )}
               </p>
             </div>
           </div>

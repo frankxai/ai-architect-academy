@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { AdrDecisionDiagram, AdrTemplateStrip } from '@/components/AdrDecisionDiagram'
 
 export const metadata: Metadata = {
   title: 'The ADR template, and one worked decision',
@@ -34,6 +35,7 @@ export default function AdrPage() {
       <section aria-labelledby="template" className="rule mt-14 pt-8">
         <h2 id="template">The template</h2>
         <p>Seven fields. If a field is hard to fill, that is the finding.</p>
+        <AdrTemplateStrip />
         <div className="mt-6">
           <Field k="Title">One sentence, in the form of the decision, not the topic. &ldquo;Retrieval before fine-tuning&rdquo;, not &ldquo;Model strategy&rdquo;.</Field>
           <Field k="Status">Proposed, accepted, superseded by ADR-n, or reversed on date. Never &ldquo;in progress&rdquo;.</Field>
@@ -55,6 +57,8 @@ export default function AdrPage() {
           <Field k="Status">Accepted. Revisit trigger set (below).</Field>
           <Field k="Decision owner">The engineer accountable for the first release. Not a committee.</Field>
         </div>
+
+        <AdrDecisionDiagram />
 
         <h3>Context</h3>
         <p>
