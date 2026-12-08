@@ -127,159 +127,160 @@ export function AdrDecisionDiagram() {
       </div>
 
       <div className="mt-4 overflow-hidden rounded border bg-[#f6f3ec]" style={{ borderColor: 'var(--rule)' }}>
-        <svg
-          viewBox="0 0 840 258"
-          className="block h-auto w-full"
-          role="img"
-          aria-label="Two-axis decision chart plotting Retrieval-only accepted in the high-verifiability low-reversal-cost quadrant against four rejected alternatives"
+        <div
+          className="bp-pan"
+          role="group"
+          tabIndex={0}
+          aria-label="Decision map by verifiability and reversal safety; scroll sideways to see every option"
         >
-          {/* Axes */}
-          <line
-            x1="84"
-            y1="226"
-            x2="804"
-            y2="226"
-            stroke="#16171d"
-            strokeWidth="1.5"
-            className="bp-svg-draw"
-            style={{ '--bp-len': 720 } as CSSProperties}
-          />
-          <line
-            x1="84"
-            y1="226"
-            x2="84"
-            y2="24"
-            stroke="#16171d"
-            strokeWidth="1.5"
-            className="bp-svg-draw"
-            style={{ '--bp-len': 210 } as CSSProperties}
-          />
-
-          {/* Quadrant threshold hairlines */}
-          <line
-            x1="444"
-            y1="24"
-            x2="444"
-            y2="226"
-            stroke="rgba(22,23,29,0.16)"
-            strokeDasharray="4 4"
-            className="bp-svg-draw bp-svg-draw-delay-1"
-            style={{ '--bp-len': 210 } as CSSProperties}
-          />
-          <line
-            x1="84"
-            y1="125"
-            x2="804"
-            y2="125"
-            stroke="rgba(22,23,29,0.16)"
-            strokeDasharray="4 4"
-            className="bp-svg-draw bp-svg-draw-delay-1"
-            style={{ '--bp-len': 720 } as CSSProperties}
-          />
-
-          {/* Target zone highlight */}
-          <rect
-            x="448"
-            y="26"
-            width="354"
-            height="96"
-            rx="6"
-            fill="rgba(31,59,214,0.06)"
-            stroke="rgba(31,59,214,0.22)"
-            strokeDasharray="3 3"
-          />
-          <text
-            x="792"
-            y="42"
-            textAnchor="end"
-            fontFamily="ui-monospace, monospace"
-            fontSize="9.5"
-            fill="#14287f"
+          <svg
+            viewBox="0 0 840 258"
+            className="block"
+            role="img"
+            focusable="false"
+            aria-label="Two-axis decision chart plotting Retrieval-only accepted in the high-verifiability low-reversal-cost quadrant against four rejected alternatives"
           >
-            TARGET ZONE: CHEAP TO REVERSE + CITED
-          </text>
-
-          {/* Axis labels */}
-          <text
-            x="444"
-            y="246"
-            textAnchor="middle"
-            fontFamily="ui-monospace, monospace"
-            fontSize="10"
-            fill="#3a3c46"
-          >
-            REVERSAL SAFETY &amp; WEEKLY FRESHNESS (LOW → HIGH)
-          </text>
-          <text
-            x="24"
-            y="125"
-            textAnchor="middle"
-            transform="rotate(-90 24 125)"
-            fontFamily="ui-monospace, monospace"
-            fontSize="10"
-            fill="#3a3c46"
-          >
-            PASSAGE VERIFIABILITY
-          </text>
-
-          {/* Connector lines from retrieval to rejected options */}
-          {OPTIONS.filter((o) => o.id !== 'retrieval').map((opt) => (
+            {/* Axes */}
             <line
-              key={`line-${opt.id}`}
-              x1={685}
-              y1={72}
-              x2={opt.x}
-              y2={opt.y}
-              stroke={opt.id === active.id ? '#1f3bd6' : 'rgba(22,23,29,0.16)'}
-              strokeWidth={opt.id === active.id ? '1.6' : '1'}
-              strokeDasharray="3 3"
-              className="bp-svg-draw bp-svg-draw-delay-2"
-              style={{ '--bp-len': 540 } as CSSProperties}
+              x1="84"
+              y1="226"
+              x2="804"
+              y2="226"
+              stroke="#16171d"
+              strokeWidth="1.5"
+              className="bp-svg-draw"
+              style={{ '--bp-len': 720 } as CSSProperties}
             />
-          ))}
+            <line
+              x1="84"
+              y1="226"
+              x2="84"
+              y2="24"
+              stroke="#16171d"
+              strokeWidth="1.5"
+              className="bp-svg-draw"
+              style={{ '--bp-len': 210 } as CSSProperties}
+            />
 
-          {/* Option points */}
-          {OPTIONS.map((opt) => {
-            const isSelected = opt.id === active.id
-            const isAccepted = opt.verdict === 'ACCEPTED'
-            return (
-              <g
-                key={opt.id}
-                transform={`translate(${opt.x}, ${opt.y})`}
-                onClick={() => setSelectedId(opt.id)}
-                style={{ cursor: 'pointer' }}
-              >
-                <circle
-                  r={isSelected ? 11 : 8}
-                  fill={isAccepted ? '#1d6b44' : isSelected ? '#14287f' : '#ffffff'}
-                  stroke={isAccepted ? '#1d6b44' : isSelected ? '#1f3bd6' : '#9b2c1f'}
-                  strokeWidth="2"
-                />
-                <rect
-                  x="-76"
-                  y="-30"
-                  width="152"
-                  height="16"
-                  rx="3"
-                  fill={isSelected ? '#16171d' : '#f6f3ec'}
-                  stroke={isSelected ? '#16171d' : 'rgba(22,23,29,0.16)'}
-                />
-                <text
-                  x="0"
-                  y="-19"
-                  textAnchor="middle"
-                  fontFamily="ui-monospace, monospace"
-                  fontSize="9.5"
-                  fontWeight="600"
-                  fill={isSelected ? '#ece9e1' : '#16171d'}
-                >
-                  {opt.label}
-                </text>
-              </g>
-            )
-          })}
-        </svg>
+            {/* Quadrant threshold hairlines (dashed, so they fade rather than draw) */}
+            <line
+              x1="444"
+              y1="24"
+              x2="444"
+              y2="226"
+              stroke="rgba(22,23,29,0.16)"
+              strokeDasharray="4 4"
+              className="bp-svg-fade bp-svg-delay-1"
+            />
+            <line
+              x1="84"
+              y1="125"
+              x2="804"
+              y2="125"
+              stroke="rgba(22,23,29,0.16)"
+              strokeDasharray="4 4"
+              className="bp-svg-fade bp-svg-delay-1"
+            />
+
+            {/* Target zone highlight */}
+            <rect
+              x="448"
+              y="26"
+              width="354"
+              height="96"
+              rx="6"
+              fill="rgba(31,59,214,0.06)"
+              stroke="rgba(31,59,214,0.22)"
+              strokeDasharray="3 3"
+            />
+            <text
+              x="792"
+              y="42"
+              textAnchor="end"
+              fontFamily="ui-monospace, monospace"
+              fontSize="12"
+              fill="#14287f"
+            >
+              Target zone: cheap to reverse, cited
+            </text>
+
+            {/* Axis labels */}
+            <text
+              x="444"
+              y="246"
+              textAnchor="middle"
+              fontFamily="ui-monospace, monospace"
+              fontSize="12"
+              fill="#3a3c46"
+            >
+              Reversal safety and weekly freshness (low to high)
+            </text>
+            <text
+              x="24"
+              y="125"
+              textAnchor="middle"
+              transform="rotate(-90 24 125)"
+              fontFamily="ui-monospace, monospace"
+              fontSize="12"
+              fill="#3a3c46"
+            >
+              Passage verifiability
+            </text>
+
+            {/* Connector lines from retrieval to rejected options */}
+            {OPTIONS.filter((o) => o.id !== 'retrieval').map((opt) => (
+              <line
+                key={`line-${opt.id}`}
+                x1={OPTIONS[0].x}
+                y1={OPTIONS[0].y}
+                x2={opt.x}
+                y2={opt.y}
+                stroke={opt.id === active.id ? '#1f3bd6' : 'rgba(22,23,29,0.16)'}
+                strokeWidth={opt.id === active.id ? '1.6' : '1'}
+                strokeDasharray="3 3"
+                className="bp-svg-fade bp-svg-delay-2 bp-wire"
+              />
+            ))}
+
+            {/* Option points. The map is a picture; selection is the chip row below. */}
+            {OPTIONS.map((opt) => {
+              const isSelected = opt.id === active.id
+              const isAccepted = opt.verdict === 'ACCEPTED'
+              return (
+                <g key={opt.id} transform={`translate(${opt.x}, ${opt.y})`}>
+                  <circle
+                    r={isSelected ? 11 : 8}
+                    fill={isAccepted ? '#1d6b44' : isSelected ? '#14287f' : '#ffffff'}
+                    stroke={isAccepted ? '#1d6b44' : isSelected ? '#1f3bd6' : '#9b2c1f'}
+                    strokeWidth="2"
+                  />
+                  <rect
+                    x="-88"
+                    y="-30"
+                    width="176"
+                    height="16"
+                    rx="3"
+                    fill={isSelected ? '#16171d' : '#f6f3ec'}
+                    stroke={isSelected ? '#16171d' : 'rgba(22,23,29,0.16)'}
+                  />
+                  <text
+                    x="0"
+                    y="-19"
+                    textAnchor="middle"
+                    fontFamily="ui-monospace, monospace"
+                    fontSize="12"
+                    fontWeight="600"
+                    fill={isSelected ? '#ece9e1' : '#16171d'}
+                  >
+                    {opt.label}
+                  </text>
+                </g>
+              )
+            })}
+          </svg>
+        </div>
       </div>
+      <p className="bp-pan-hint mono text-xs">Scroll the map sideways; every option is also listed below.</p>
 
       {/* Option chips */}
       <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Select ADR option">
@@ -298,7 +299,7 @@ export function AdrDecisionDiagram() {
 
       {/* Live readout */}
       <div
-        className="mt-3 rounded border p-4"
+        className="bp-readout mt-3 rounded border p-4"
         style={{ borderColor: 'var(--rule)', background: 'var(--paper-2)' }}
         aria-live="polite"
       >
@@ -313,7 +314,7 @@ export function AdrDecisionDiagram() {
         </p>
         <dl className="mt-3 grid gap-2 text-xs sm:grid-cols-3">
           <div>
-            <dt className="mono uppercase" style={{ color: 'var(--ink-3)' }}>
+            <dt className="mono uppercase" style={{ color: 'var(--ink-2)' }}>
               Reversal cost
             </dt>
             <dd className="mt-0.5" style={{ color: 'var(--ink)' }}>
@@ -321,7 +322,7 @@ export function AdrDecisionDiagram() {
             </dd>
           </div>
           <div>
-            <dt className="mono uppercase" style={{ color: 'var(--ink-3)' }}>
+            <dt className="mono uppercase" style={{ color: 'var(--ink-2)' }}>
               Verification
             </dt>
             <dd className="mt-0.5" style={{ color: 'var(--ink)' }}>
@@ -329,7 +330,7 @@ export function AdrDecisionDiagram() {
             </dd>
           </div>
           <div>
-            <dt className="mono uppercase" style={{ color: 'var(--ink-3)' }}>
+            <dt className="mono uppercase" style={{ color: 'var(--ink-2)' }}>
               Reopen trigger
             </dt>
             <dd className="mt-0.5" style={{ color: 'var(--ink)' }}>

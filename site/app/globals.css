@@ -58,6 +58,12 @@ textarea:focus-visible {
   outline-offset: 3px;
 }
 
+/* Cobalt is 2.4:1 on the night frame. Dark surfaces take the paper side of the palette. */
+.night :is(a, button, input, textarea, summary):focus-visible,
+.bp-frame-dark :is(a, button, input, textarea, summary):focus-visible {
+  outline-color: var(--night-paper);
+}
+
 .eyebrow {
   font-size: 0.75rem;
   letter-spacing: 0.16em;
@@ -1085,6 +1091,8 @@ body:has(.studio-bleed) { overflow-x: clip; }
 }
 
 /* ---------- Architectural Blueprint & SVG Hairline Reveals (Track A, SSR opacity: 1) ---------- */
+/* The draw runs once per page load, on solid strokes only: it sets stroke-dasharray to the
+   path length, which would erase a dashed pattern. Dashed strokes use .bp-svg-fade instead. */
 @keyframes bp-hairline-draw {
   from {
     stroke-dashoffset: var(--bp-len, 320);
@@ -1094,20 +1102,36 @@ body:has(.studio-bleed) { overflow-x: clip; }
   }
 }
 
+@keyframes bp-hairline-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .bp-svg-draw {
   stroke-dasharray: var(--bp-len, 320);
   stroke-dashoffset: 0;
 }
 
+.bp-svg-fade {
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .bp-svg-draw {
-    animation: bp-hairline-draw 780ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: bp-hairline-draw 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
-  .bp-svg-draw-delay-1 {
-    animation-delay: 120ms;
+  .bp-svg-fade {
+    animation: bp-hairline-fade 420ms ease-out both;
   }
-  .bp-svg-draw-delay-2 {
-    animation-delay: 240ms;
+  .bp-svg-delay-1 {
+    animation-delay: 90ms;
+  }
+  .bp-svg-delay-2 {
+    animation-delay: 180ms;
   }
 }
 
@@ -1116,6 +1140,15 @@ body:has(.studio-bleed) { overflow-x: clip; }
     animation: none !important;
     stroke-dashoffset: 0 !important;
   }
+  .bp-svg-fade {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+}
+
+/* A selection recolours in place. It must never replay the 680ms draw. */
+.bp-wire {
+  transition: stroke 160ms ease, stroke-opacity 160ms ease, opacity 160ms ease;
 }
 
 .bp-frame {
@@ -1128,9 +1161,7 @@ body:has(.studio-bleed) { overflow-x: clip; }
 .bp-frame-dark {
   position: relative;
   border: 1px solid #262a3a;
-  background:
-    radial-gradient(36rem 18rem at 10% 0%, rgba(31, 59, 214, 0.16), transparent 65%),
-    var(--night);
+  background: var(--night);
   color: var(--night-paper);
   padding: 1.35rem;
 }
@@ -1165,21 +1196,309 @@ body:has(.studio-bleed) { overflow-x: clip; }
   background-size: 24px 24px;
 }
 
+/* ---------- Blueprint plates: type you can read at 375px, not a shrunken viewBox ---------- */
+
+/* A wide authored diagram is only shown where its labels land at 12px or more. */
+.bp-wide {
+  display: none;
+}
+
+.bp-narrow {
+  display: block;
+}
+
+@media (min-width: 64rem) {
+  .bp-wide {
+    display: block;
+  }
+
+  .bp-narrow {
+    display: none;
+  }
+}
+
+/* The ADR map is a real two-axis plot, so below 64rem it pans instead of shrinking. */
+.bp-pan {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.bp-pan:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+.bp-pan > svg {
+  display: block;
+  height: auto;
+  width: 100%;
+  min-width: 60rem;
+}
+
+@media (min-width: 64rem) {
+  .bp-pan > svg {
+    min-width: 0;
+  }
+}
+
+.bp-pan-hint {
+  margin-top: 0.55rem;
+  color: var(--ink-2);
+}
+
+@media (min-width: 64rem) {
+  .bp-pan-hint {
+    display: none;
+  }
+}
+
+/* Readout panels sit on --paper-2, where --ink-3 measures 4.2:1. */
+.bp-readout .eyebrow {
+  color: var(--ink-2);
+}
+
+/* Curriculum tiers are cards, so their text wraps instead of being set in SVG units. */
+.bp-tiers {
+  display: grid;
+  gap: 1.6rem;
+  margin-top: 1rem;
+}
+
+.bp-tier {
+  position: relative;
+  border: 1px solid rgba(22, 23, 29, 0.28);
+  border-radius: 0.45rem;
+  background: var(--paper);
+  padding: 1.05rem 1.15rem;
+}
+
+.bp-tier .eyebrow {
+  color: var(--ink-2);
+}
+
+.bp-tier-title {
+  margin-top: 0.4rem;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.bp-tier-note {
+  margin-top: 0.45rem;
+  font-family: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+  font-size: 0.75rem;
+  color: var(--cobalt-ink);
+}
+
+.bp-tier.is-spine {
+  background: var(--cobalt-ink);
+  border-color: var(--cobalt);
+}
+
+.bp-tier.is-spine .eyebrow {
+  color: #c9d3ff;
+}
+
+.bp-tier.is-spine .bp-tier-title {
+  color: var(--night-paper);
+}
+
+.bp-tier.is-spine .bp-tier-note {
+  color: #9ff0e2;
+}
+
+.bp-tier.is-proof .bp-tier-note {
+  color: #1d6b44;
+}
+
+/* The connector lives in the gap the grid creates, at either orientation. */
+.bp-tiers > li + li::before {
+  content: '↓';
+  position: absolute;
+  left: 50%;
+  top: -1.5rem;
+  transform: translateX(-50%);
+  font-size: 0.9rem;
+  line-height: 1;
+  color: var(--cobalt);
+}
+
+@media (min-width: 64rem) {
+  .bp-tiers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.6rem;
+  }
+
+  .bp-tiers > li + li::before {
+    content: '→';
+    left: -2.1rem;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+}
+
+/* The hero specimen: four seams read top to bottom on any column width. */
+.bp-specimen {
+  position: relative;
+  display: grid;
+  gap: 0.55rem;
+  padding-left: 1.15rem;
+}
+
+.bp-specimen::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 1.15rem;
+  bottom: 1.15rem;
+  width: 1px;
+  background: #3a4058;
+}
+
+.bp-specimen-step {
+  position: relative;
+  display: grid;
+  gap: 0.15rem;
+  border: 1px solid #262a3a;
+  border-radius: 6px;
+  background: #151824;
+  padding: 0.55rem 0.7rem;
+}
+
+.bp-specimen-step::before {
+  content: '';
+  position: absolute;
+  left: -0.98rem;
+  top: 1.05rem;
+  width: 5px;
+  height: 5px;
+  background: #3a4058;
+  transform: rotate(45deg);
+}
+
+.bp-specimen-kicker {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: #8b90a0;
+}
+
+.bp-specimen-label {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  line-height: 1.25;
+  color: var(--night-paper);
+}
+
+.bp-specimen-step.is-decide {
+  background: #14287f;
+  border-color: #7c93ff;
+}
+
+.bp-specimen-step.is-decide .bp-specimen-kicker {
+  color: #c9d3ff;
+}
+
+.bp-specimen-step.is-decide .bp-specimen-label {
+  color: #ffffff;
+}
+
+.bp-specimen-step.is-prove {
+  border-color: #5ee6cf;
+}
+
+.bp-specimen-step.is-prove .bp-specimen-kicker {
+  color: #5ee6cf;
+}
+
+.bp-specimen-step.is-verify {
+  background: #2a1618;
+  border-color: #f3b5a8;
+}
+
+.bp-specimen-step.is-verify .bp-specimen-kicker {
+  color: #f3b5a8;
+}
+
+/* Decision-to-gate relationships as a run of real links, in data order. */
+.dp-relate {
+  margin-top: 1rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.6rem;
+  background: var(--paper);
+  padding: 0.85rem 1rem 1rem;
+}
+
+.dp-relate-run {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.5rem;
+  margin-top: 0.55rem;
+  list-style: none;
+}
+
+.dp-relate-run > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.dp-relate-arrow {
+  color: var(--ink-2);
+}
+
+.dp-relate-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  min-height: 40px;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.45rem;
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 0.875rem;
+  text-align: left;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.dp-relate-chip:hover {
+  border-color: var(--ink);
+}
+
+.dp-relate-chip .mono {
+  color: var(--ink-2);
+}
+
+.dp-relate-chip.is-fail {
+  border-left: 3px solid #9b2c1f;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dp-relate-chip {
+    transition: none;
+  }
+}
+
 .bp-stage-chips {
   display: grid;
   grid-template-columns: repeat(9, minmax(0, 1fr));
   gap: 0.4rem;
 }
 
-@media (max-width: 60rem) {
+@media (max-width: 63.99rem) {
   .bp-stage-chips {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: 1fr;
+    gap: 0.3rem;
   }
-}
 
-@media (max-width: 28rem) {
-  .bp-stage-chips {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* The run stacks into a labelled column: same order, real type, no shrunken diagram. */
+  .bp-stage-chips .bp-stage-btn {
+    display: grid;
+    grid-template-columns: 2.4rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.65rem;
   }
 }
 
