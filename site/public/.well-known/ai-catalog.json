@@ -1,0 +1,42 @@
+{
+  "schema": "https://agentready.org/spec/ai-catalog/v1",
+  "name": "AI Architect Academy",
+  "canonical": "https://aiarchitectacademy.com",
+  "description": "A cohort course for the engineer who was just handed the AI work, teaching which decision comes first and which one cannot be undone.",
+  "owner": "Starlight Intelligence Systems",
+  "resources": [
+    {
+      "type": "text/html",
+      "rel": "homepage",
+      "href": "https://aiarchitectacademy.com/",
+      "title": "AI Architect Academy",
+      "description": "A cohort course for the engineer who was just handed the AI work, teaching which decision comes first and which one cannot be undone."
+    },
+    {
+      "type": "text/plain",
+      "rel": "llms-txt",
+      "href": "https://aiarchitectacademy.com/llms.txt",
+      "title": "AI Architect Academy llms.txt",
+      "description": "Curated index of the pages an agent should read."
+    },
+    {
+      "type": "application/json",
+      "rel": "structured-data",
+      "href": "https://aiarchitectacademy.com/",
+      "title": "schema.org JSON-LD",
+      "description": "Organization, WebSite, Product/Offer and FAQ nodes embedded in the homepage."
+    },
+    {
+      "type": "application/xml",
+      "rel": "sitemap",
+      "href": "https://aiarchitectacademy.com/sitemap.xml",
+      "title": "Sitemap",
+      "description": "Every published page."
+    }
+  ],
+  "policies": {
+    "robots": "https://aiarchitectacademy.com/robots.txt",
+    "training": "allow",
+    "contact": "frank@frankx.ai"
+  }
+}
