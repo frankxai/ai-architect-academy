@@ -1,0 +1,73 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://aiarchitectacademy.com/#organization",
+      "name": "Starlight Intelligence Systems",
+      "alternateName": "AI Architect Academy",
+      "url": "https://aiarchitectacademy.com",
+      "description": "A cohort course for the engineer who was just handed the AI work, teaching which decision comes first and which one cannot be undone.",
+      "founder": {
+        "@type": "Person",
+        "name": "Frank Riemer"
+      },
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Amsterdam, NL"
+      },
+      "email": "frank@frankx.ai",
+      "sameAs": [
+        "https://github.com/frankxai",
+        "https://www.linkedin.com/in/frankxai"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://aiarchitectacademy.com/#website",
+      "url": "https://aiarchitectacademy.com",
+      "name": "AI Architect Academy",
+      "description": "A cohort course for the engineer who was just handed the AI work, teaching which decision comes first and which one cannot be undone.",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://aiarchitectacademy.com/#organization"
+      }
+    },
+    {
+      "@type": "Product",
+      "@id": "https://aiarchitectacademy.com/#product",
+      "name": "AI Architect Academy",
+      "description": "AI Architect Academy is a six-week live cohort on the decisions that come before the code: which decision comes first, which one cannot be undone, and what getting it wrong costs. It is built in the open and opens with a waitlist rather than a checkout.",
+      "applicationCategory": "education",
+      "audience": {
+        "@type": "Audience",
+        "audienceType": "Engineers handed an AI project who have read the API docs and still do not know the order of operations."
+      },
+      "brand": {
+        "@id": "https://aiarchitectacademy.com/#organization"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://aiarchitectacademy.com/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How much does AI Architect Academy cost?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The Q1 2027 founding cohort is €1,450 for 25 seats, with a standard price of €2,250. This site takes a waitlist; terms sit on the FrankX pricing page."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does the course teach?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The decision order in an AI system: which decision comes first, which one cannot be undone, and what getting it wrong costs."
+          }
+        }
+      ]
+    }
+  ]
+}

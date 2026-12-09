@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import curriculum from '@/data/curriculum.json'
 import modulesData from '@/data/modules.json'
 import { Waitlist } from '@/components/Waitlist'
+import { AxAnswerBlock } from '@/components/ax/AxAnswerBlock'
 import { HeroBlueprintPlate } from '@/components/HeroBlueprintPlate'
 import { ArchitectureLifecycleDiagram } from '@/components/ArchitectureLifecycleDiagram'
 import { competencyShipProduction as competency, projectProductionAgentSystems as project } from '@/lib/academy-graph'
@@ -113,6 +114,12 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Plain-language facts for agents, rendered from ax/site.json. */}
+      <section className="rule py-12" aria-label="Plain-language summary">
+        <div className="text-[1rem] leading-7 [&_h2]:mb-3 [&_h2]:text-2xl">
+          <AxAnswerBlock jsonLd={false} />
+        </div>
+      </section>
       <section className="rule py-16" aria-labelledby="today">
         <div className="grid gap-10 md:grid-cols-[1fr_1.4fr]">
           <div>
