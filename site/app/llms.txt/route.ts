@@ -24,6 +24,7 @@ const body = `# AI Architect Academy
 - [Studio](${SITE}/studio): workload patterns realized on ${studioProviders}, with interactive diagrams, customer and provider ledgers, exact exports and one-click templates. Designs, not deployments; every name records how it was verified.
 
 - [Worked ADR and template](${SITE}/adr): one AI system decision record, worked end to end, plus the blank template.
+- [Agentic Web reference](${SITE}/agentic-web): the 6-pillar architecture reference and interactive readiness checklist (RFC 9727 catalog, Vary: Accept negotiation, SEP-2127 MCP card, WebMCP snapshot bridge, component registries, and fail-closed safety boundaries).
 - [A worked team run](${SITE}/worked-run): one complete run of the agent team, with the gates that failed, the finding, and the verifier's receipt. A labelled fixture.
 - [Everything that exists](${SITE}/curriculum): every pattern, lab and module, each linked to its source file.
 - [Source repository](${curriculum.repo}): the material the cohort is built from. Licence: FSL-1.1-ALv2; curriculum prose is reserved.
@@ -51,6 +52,7 @@ The AI Architect plugin runs architecture work as gated stages (frame, discover,
 
 - [Choose your entry](${SITE}/start): separate human and agent roads through the same artifact and evaluation contract.
 - [Machine manifest](${SITE}/.well-known/academy.json): graph-derived stages, public artifact fields, evaluation assertions, canonical team and skills, and commercial availability.
+- [RFC 9727 API catalog](${SITE}/.well-known/api-catalog): linkset+json discovery catalog advertising /llms.txt, /sitemap.xml, and public agent manifests.
 - [Deployment boundaries](${SITE}/architectures): source templates and reference designs with explicit proof obligations.
 - Licensed resource access is not activated. No payment or reading grants a competency. Agents need a server-verified entitlement and a human sponsor; the model never grants itself authority.
 

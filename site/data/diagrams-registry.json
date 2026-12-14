@@ -1,6 +1,6 @@
 {
   "schema": "academy.diagrams_registry.v1",
-  "measuredAt": "2026-11-14",
+  "measuredAt": "2026-12-14",
   "compiler": "site/scripts/compile-curriculum-diagrams.mjs",
   "wcagAaMinContrast": 6.85,
   "contrastPairs": {
@@ -30,13 +30,13 @@
       "id": "patterns",
       "label": "Design patterns",
       "dir": "01-design-patterns",
-      "itemCount": 16,
+      "itemCount": 17,
       "src": "/images/diagrams/curriculum/patterns.svg",
       "file": "site/public/images/diagrams/curriculum/patterns.svg",
       "width": 1200,
       "height": 666,
-      "bytes": 10654,
-      "sha256": "b7be4a914b330d0d08f6856c51b7be4610b029791c61e80c59062f45c953bf67",
+      "bytes": 11063,
+      "sha256": "b45aff0000b11d723a6c4709eafe100736cb8b209daba77213e4dc14800bc202",
       "repoHref": "https://github.com/frankxai/ai-architect-academy/tree/main/01-design-patterns"
     },
     {
@@ -49,7 +49,7 @@
       "width": 1200,
       "height": 500,
       "bytes": 6647,
-      "sha256": "3a87f3a0de398260b68abfc686cdde72da74640313713f055d94388b52172b66",
+      "sha256": "74978e7f1be916526eebbcb166e996d610245de1850d4b7b56ab5ae1c31929ed",
       "repoHref": "https://github.com/frankxai/ai-architect-academy/tree/main/labs"
     },
     {
@@ -62,7 +62,7 @@
       "width": 1200,
       "height": 736,
       "bytes": 12590,
-      "sha256": "61d65ee9a17594bb658671387a2b0e4f711a20ddf477b7cbd02c0caeb183f3bb",
+      "sha256": "9be19a2e745fb1fc363c39df6132448a26eb3efeb7fbb380aa3e9d529a596dc5",
       "repoHref": "https://github.com/frankxai/ai-architect-academy/tree/main/02-learning-paths/micro-modules"
     },
     {
@@ -75,7 +75,7 @@
       "width": 1200,
       "height": 526,
       "bytes": 8120,
-      "sha256": "6cb3821d47387820cda2505f82153408276aa9d47e1f48aff5e9a2853afdf9e8",
+      "sha256": "32c9c56118afb5ffad4b6e5deed2a73bd5d081682c9445052a351f8b0b828dea",
       "repoHref": "https://github.com/frankxai/ai-architect-academy/tree/main/02-learning-paths"
     },
     {
@@ -88,7 +88,7 @@
       "width": 1200,
       "height": 500,
       "bytes": 5918,
-      "sha256": "dc9213a2fdfdaff2d69ec9c09b64272207ef7758f2e16a8be29c1ba6b5936aac",
+      "sha256": "8dc215d3dca0bc9d390c04a4090fe3b02ca8e5b7079e996d18fa46bbe0edd516",
       "repoHref": "https://github.com/frankxai/ai-architect-academy/tree/main/08-governance"
     },
     {
@@ -101,7 +101,7 @@
       "width": 1200,
       "height": 500,
       "bytes": 4686,
-      "sha256": "9f954166a1f29b0e3346b5d33c35753b9c7ea04cc22763d2e640e38d43be3344",
+      "sha256": "48b0d67aad2ac25549c9aa0f8416da5b35d486a2e3254c7627df99742d353fff",
       "repoHref": "https://github.com/frankxai/ai-architect-academy/tree/main/07-evaluation"
     },
     {
@@ -114,7 +114,7 @@
       "width": 1200,
       "height": 500,
       "bytes": 7583,
-      "sha256": "693f2a3a0d2102dda03ea66217648196ac1c477fbc46be285bd76b0b86f29862",
+      "sha256": "de0f94b0d2e062d308dbf41f52c3cd2ffb76e9b01bc480372c5b66759c761f49",
       "repoHref": "https://github.com/frankxai/ai-architect-academy/tree/main/15-workflows"
     }
   ],
