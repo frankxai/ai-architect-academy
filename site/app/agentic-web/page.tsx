@@ -8,20 +8,20 @@ const PATTERN_SOURCE_URL =
 export const metadata: Metadata = {
   title: 'Agentic Web readiness checklist',
   description:
-    'Interactive six-pillar readiness scorer linked to the canonical Agentic Web Architecture Pattern in 01-design-patterns.',
+    'Interactive six-pillar readiness worksheet linked to the canonical Agentic Web Architecture Pattern in 01-design-patterns.',
 }
 
 export default function AgenticWebPage() {
   return (
     <article className="pb-20 pt-16 sm:pt-24">
-      <p className="eyebrow">Architecture checklist · provenance-linked view</p>
+      <p className="eyebrow">Architecture worksheet · provenance-linked view</p>
       <h1 className="mt-5 max-w-4xl text-[clamp(2.2rem,5.5vw,3.9rem)] leading-[1.04]">
-        Score a web surface for people <em>and</em> autonomous agents.
+        Plan a web surface for people <em>and</em> autonomous agents.
       </h1>
       <p className="measure mt-7 text-xl leading-relaxed" style={{ color: 'var(--ink-2)' }}>
-        Use the interactive rubric below to compare a 28/100 visual-only baseline against a 96/100 verified
-        configuration. Per the Academy content contract, all teaching prose, reference implementations, and the worked
-        case study live in a single canonical pattern file in the repository.
+        Use this interactive worksheet to check which of the six Agentic Web pillars your application implements today,
+        starting from this Academy site&apos;s own honest implementation state. Per the Academy content contract, all
+        teaching prose, reference code, and the illustrative synthetic walkthrough live in one canonical pattern file.
       </p>
 
       <div className="mt-8 flex flex-wrap gap-3">
@@ -43,12 +43,13 @@ export default function AgenticWebPage() {
       </div>
 
       <section className="rule mt-14 pt-10" aria-labelledby="checklist-heading">
-        <p className="eyebrow">Interactive scorer · baseline vs verified target</p>
+        <p className="eyebrow">Interactive worksheet · honest site status vs target rubric</p>
         <h2 id="checklist-heading" className="mt-3 max-w-3xl text-3xl leading-tight">
           Toggle the six readiness controls.
         </h2>
         <p className="measure mt-3 text-base" style={{ color: 'var(--ink-2)' }}>
-          Each row links directly to its canonical specification section in{' '}
+          The default view shows which pillars are actually deployed in <code className="mono">site/</code> today and
+          which remain unbuilt reference patterns on this domain. Each row links directly to its section in{' '}
           <a className="link" href={PATTERN_SOURCE_URL}>
             <code className="mono">01-design-patterns/agentic-web-architecture-pattern.md</code>
           </a>
@@ -66,7 +67,7 @@ export default function AgenticWebPage() {
           <div className="run">
             <p className="eyebrow">Pattern · single source</p>
             <p className="mt-2" style={{ color: 'var(--ink-2)' }}>
-              Read the full six-pillar specification, reference helpers, and before/after case study in{' '}
+              Read the six-pillar specification, reference helpers, and illustrative synthetic fixture in{' '}
               <code className="mono">01-design-patterns/agentic-web-architecture-pattern.md</code>.
             </p>
             <p className="mt-4">

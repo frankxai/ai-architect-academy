@@ -9,7 +9,7 @@ Modern web applications serve two distinct consumers on the same canonical URLs:
 1. **People** using desktop and mobile browsers who rely on visual hierarchy, accessible controls, and interactive flows.
 2. **Agents** (CLI coding agents, browser assistants, and autonomous research clients) that discover capabilities via `.well-known` manifests, request compact Markdown representations, inspect client state through typed tool bridges, and install UI primitives from machine-readable registries.
 
-Most visual-only sites score poorly for agent consumption (typically around **28/100** in readiness audits) because they omit machine discovery catalogs, poison shared CDN caches during `Accept` content negotiation, expose mutable client state objects, or wire unconstrained write actions into browser scripts.
+Visual-only sites often leave autonomous clients guessing because they omit machine discovery catalogs, poison shared CDN caches during `Accept` content negotiation, expose mutable client state objects, or wire unconstrained write actions into browser scripts.
 
 The **6-Pillar Agentic Web Standard** resolves these failure modes without duplicating sites or relaxing server security boundaries:
 
@@ -517,40 +517,44 @@ Making a web application legible to agents must **never** weaken authorization o
 
 ---
 
-## Worked Case Study: Visual-Only Baseline (`28/100`) → Verified Agentic Web (`96/100`)
+## Illustrative Rubric Walkthrough (Synthetic Fixture)
 
-A B2B AI product surface enters the audit as a typical visual-only Next.js site: server-side auth/checkout boundaries and accessible React UI primitives are already in place (`28/100`), but agents have no machine catalog, `Accept` negotiation poisons shared caches and ignores `;q=` weights, MCP metadata is missing or overlong, and browser state leaks mutable store references.
+> **Illustrative fixture notice:** The table below is a **synthetic rubric walkthrough** illustrating how the six pillars compose on a hypothetical B2B SaaS product surface. It is **not** a measured production benchmark or an empirical audit of `aiarchitectacademy.com`. (On `aiarchitectacademy.com` itself, Pillar 1 `/.well-known/api-catalog`, static `/llms.txt` + `/agents.md`, Pillar 4 `site/lib/webmcp.mjs`, and Pillar 6 server-verified waitlist/resource boundaries are implemented in `site/`, whereas Pillar 2 `Vary: Accept` negotiation, Pillar 3 `/.well-known/mcp.json`, and Pillar 5 `/r/*.json` registries remain pattern references rather than deployed routes.)
 
-| Audit Dimension (Weight) | Visual-Only Baseline (`28/100`) | Verified Agentic Web (`96/100`) | Before → After Verification |
+In this illustrative fixture, a hypothetical application starts with accessible local UI components (`12` pts) and server-side auth/CSRF boundaries (`16` pts) in place (`28/100` synthetic baseline) and adds the four missing agent-facing contracts to reach `100/100` on the rubric:
+
+| Audit Dimension (Weight) | Synthetic Baseline (`28/100`) | Full 6-Pillar Target (`100/100`) | Verification Probe |
 |---|---|---|---|
-| **Pillar 1: Discovery** (`18` pts) | `0/18` — `404` on `/.well-known/api-catalog`; ad-hoc sitemap only | `18/18` — RFC 9727 `application/linkset+json` with `GET`, `HEAD`, `OPTIONS`, `Link`, `nosniff` | `curl -sI /.well-known/api-catalog`: `404` → `200` + `profile="https://www.rfc-editor.org/info/rfc9727"` |
-| **Pillar 2: Negotiation** (`18` pts) | `0/18` — Missing `Vary: Accept`; ignores `;q=` weights (`text/markdown;q=0` still returns Markdown) | `18/18` — Symmetric `Vary: Accept` on HTML & Markdown; honors RFC 9110 `;q=` (`qMarkdown > 0 && qMarkdown >= qHtml`) | `Accept: text/html, text/markdown;q=0` + `Vary: Accept` parity: `FAIL` → `PASS` |
+| **Pillar 1: Discovery** (`18` pts) | `0/18` — `404` on `/.well-known/api-catalog`; ad-hoc sitemap only | `18/18` — RFC 9727 `application/linkset+json` with `GET`, `HEAD`, `OPTIONS`, `Link`, `nosniff`, and API `item` links | `curl -sI /.well-known/api-catalog`: `404` → `200` + `profile="https://www.rfc-editor.org/info/rfc9727"` |
+| **Pillar 2: Negotiation** (`18` pts) | `0/18` — Missing `Vary: Accept`; ignores `;q=` weights and wildcard specificity | `18/18` — Symmetric `Vary: Accept` on HTML & Markdown; honors RFC 9110 `;q=` and media-range specificity | `Accept: text/html, text/markdown;q=0` + `Vary: Accept` parity: `FAIL` → `PASS` |
 | **Pillar 3: MCP Card** (`14` pts) | `0/14` — Overlong description (`> 90` chars) or unbacked A2A claim on HTML URL | `14/14` — `/.well-known/mcp.json` `description <= 90` chars; transport claims match live handlers | `card.description.length <= 90` & transport check: `FAIL` → `PASS` |
-| **Pillar 4: Client Bridge** (`22` pts) | `0/22` — Mutable global store exposed; fragile DOM scraping | `22/22` — `document.modelContext ?? navigator.modelContext` + `deepFreeze(structuredClone(state))` bridge | Strict-mode mutation attempt & `AbortController` teardown: `FAIL` → `PASS` |
+| **Pillar 4: Client Bridge** (`22` pts) | `0/22` — Mutable global store exposed; fragile DOM scraping | `22/22` — `document.modelContext ?? navigator.modelContext` + plain-JSON `deepFreeze(structuredClone(state))` bridge | Strict-mode mutation attempt & `AbortController` rollback: `FAIL` → `PASS` |
 | **Pillar 5: Registry** (`12` pts) | `12/12` — Accessible React/Tailwind components present locally without versioned `/r/*.json` manifests | `12/12` — Versioned `shadcn /r/*.json` registry items with dependency pins | Schema validation & accessible contrast/keyboard audit: `PASS` → `PASS` |
-| **Pillar 6: Safety Boundary** (`16` pts) | `16/16` — Server-side auth, CSRF, and Stripe/waitlist validation already enforce fail-closed writes | `16/16` — Server-verified entitlements, explicit human consent, and fail-closed browser write allowlist preserved | Unallowlisted action & unauthenticated write probes (`401`/`403`): `PASS` → `PASS` |
+| **Pillar 6: Safety Boundary** (`16` pts) | `16/16` — Server-side auth, CSRF, and checkout/waitlist validation enforce fail-closed writes | `16/16` — Server-verified entitlements, explicit human consent, and fail-closed browser write allowlist preserved | Unallowlisted action & unauthenticated write probes (`401`/`403`): `PASS` → `PASS` |
 
-*Scoring note: Baseline active pillars sum to `12 + 16 = 28/100`. All six pillars pass for `100/100` rubric points, reported as `96/100` with `4` points reserved for live edge canary verification.*
+*Synthetic rubric weights sum directly: `18 + 18 + 14 + 22 + 12 + 16 = 100` points.*
 
 ---
 
 ## Verification Checklist
 
-Run these deterministic checks before shipping an Agentic Web surface:
+Run these deterministic checks against a target domain `$ORIGIN` (for example `https://example.com`) when adopting the six pillars:
 
 ```bash
-# 1. Pillar 1: Verify RFC 9727 API catalog headers & methods
-curl -sI https://aiarchitectacademy.com/.well-known/api-catalog
-curl -sX OPTIONS -I https://aiarchitectacademy.com/.well-known/api-catalog
+ORIGIN="https://example.com"
 
-# 2. Pillar 2: Verify symmetric Vary: Accept & RFC 9110 ;q= negotiation
-curl -sI -H "Accept: text/html, text/markdown;q=0" https://aiarchitectacademy.com/
-curl -sI -H "Accept: text/markdown;q=0.9, text/html;q=0.5" https://aiarchitectacademy.com/agents.md
+# 1. Pillar 1: Verify RFC 9727 API catalog headers & methods (live on https://aiarchitectacademy.com/.well-known/api-catalog)
+curl -sI "$ORIGIN/.well-known/api-catalog"
+curl -sX OPTIONS -I "$ORIGIN/.well-known/api-catalog"
 
-# 3. Pillar 3: Check MCP Server Card description length <= 90 chars
-node -e "const c=require('./.well-known/mcp.json'); if(c.description.length>90) process.exit(1)"
+# 2. Pillar 2: Verify symmetric Vary: Accept & RFC 9110 ;q= negotiation on dual-representation routes
+curl -sI -H "Accept: text/html, text/markdown;q=0" "$ORIGIN/"
+curl -sI -H "Accept: text/markdown;q=0.9, text/html;q=0.5" "$ORIGIN/"
 
-# 4. Pillar 4 & 6: Run WebMCP snapshot isolation and fail-closed write tests
+# 3. Pillar 3: When publishing /.well-known/mcp.json, verify description length <= 90 chars
+curl -fsS "$ORIGIN/.well-known/mcp.json" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const j=JSON.parse(d);if(j.description.length>90)process.exit(1)})"
+
+# 4. Pillar 4 & 6: Run repository unit tests for WebMCP lifecycle rollback and fail-closed write handlers
 cd site && npm test
 ```
 

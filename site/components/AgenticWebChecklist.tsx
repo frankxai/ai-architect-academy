@@ -9,8 +9,9 @@ export interface PillarCheckItem {
   readonly probeTarget: string
   readonly points: number
   readonly sectionAnchor: string
-  readonly baselinePassed: boolean
-  readonly verifiedPassed: boolean
+  readonly implementedOnThisSite: boolean
+  readonly thisSiteEvidence: string
+  readonly syntheticBaselinePassed: boolean
 }
 
 const DEFAULT_PATTERN_URL =
@@ -24,18 +25,20 @@ const PILLAR_CHECKS: readonly PillarCheckItem[] = [
     probeTarget: 'GET/HEAD/OPTIONS /.well-known/api-catalog -> application/linkset+json + API item links',
     points: 18,
     sectionAnchor: '#pillar-1--rfc-9727-api-catalog-well-knownapi-catalog',
-    baselinePassed: false,
-    verifiedPassed: true,
+    implementedOnThisSite: true,
+    thisSiteEvidence: 'Implemented in site/app/.well-known/api-catalog/route.ts',
+    syntheticBaselinePassed: false,
   },
   {
     id: 'vary-accept',
     pillarNumber: '02',
     title: 'Symmetric Vary: Accept + RFC 9110 ;q= negotiation',
-    probeTarget: 'Accept: text/html, text/markdown;q=0 -> text/html + Vary: Accept',
+    probeTarget: 'Accept: text/markdown;q=0.1, text/*;q=1 -> text/html + Vary: Accept',
     points: 18,
     sectionAnchor: '#pillar-2--vary-accept-markdown-content-negotiation',
-    baselinePassed: false,
-    verifiedPassed: true,
+    implementedOnThisSite: false,
+    thisSiteEvidence: 'Not deployed on this site (static /llms.txt and /agents.md routes only)',
+    syntheticBaselinePassed: false,
   },
   {
     id: 'sep2127-mcp-card',
@@ -43,9 +46,10 @@ const PILLAR_CHECKS: readonly PillarCheckItem[] = [
     title: 'SEP-2127 MCP server card (/.well-known/mcp.json)',
     probeTarget: 'GET /.well-known/mcp.json -> description <= 90 chars + verified transport remotes',
     points: 14,
-    sectionAnchor: '#pillar-3--sep-2127-mcp-server-card--honest-agent-discovery',
-    baselinePassed: false,
-    verifiedPassed: true,
+    sectionAnchor: '#pillar-3--sep-2127-mcp-server-card-well-knownmcpjson--honest-transport-declarations',
+    implementedOnThisSite: false,
+    thisSiteEvidence: 'Not deployed on this site (pattern reference only; no /.well-known/mcp.json route)',
+    syntheticBaselinePassed: false,
   },
   {
     id: 'webmcp-create-agent',
@@ -53,9 +57,11 @@ const PILLAR_CHECKS: readonly PillarCheckItem[] = [
     title: 'W3C WebMCP + frozen createAgent snapshot bridge',
     probeTarget: 'document.modelContext ?? navigator.modelContext + AbortController rollback',
     points: 22,
-    sectionAnchor: '#pillar-4--w3c-webmcp-documentmodelcontext--navigatormodelcontext--headless-ui-sdk-createagent-bridge',
-    baselinePassed: false,
-    verifiedPassed: true,
+    sectionAnchor:
+      '#pillar-4--w3c-webmcp-documentmodelcontext--navigatormodelcontext--headless-ui-sdk-createagent-bridge',
+    implementedOnThisSite: true,
+    thisSiteEvidence: 'Implemented in site/lib/webmcp.mjs (registerWebTools with AbortController rollback)',
+    syntheticBaselinePassed: false,
   },
   {
     id: 'composable-registry',
@@ -64,8 +70,9 @@ const PILLAR_CHECKS: readonly PillarCheckItem[] = [
     probeTarget: 'GET /r/registry.json -> schema-valid shadcn registry manifest',
     points: 12,
     sectionAnchor: '#pillar-5--composable-component-registries-shadcn-rjson',
-    baselinePassed: true,
-    verifiedPassed: true,
+    implementedOnThisSite: false,
+    thisSiteEvidence: 'Not deployed on this site (pattern reference only; no /r/registry.json route)',
+    syntheticBaselinePassed: true,
   },
   {
     id: 'fail-closed-safety',
@@ -74,13 +81,14 @@ const PILLAR_CHECKS: readonly PillarCheckItem[] = [
     probeTarget: 'Server-verified entitlements + explicit human consent on mutating routes',
     points: 16,
     sectionAnchor: '#pillar-6--fail-closed-commerce-auth--credential-boundaries',
-    baselinePassed: true,
-    verifiedPassed: true,
+    implementedOnThisSite: true,
+    thisSiteEvidence: 'Implemented in site/app/api/waitlist/route.ts and site/lib/resource-access/handler.ts',
+    syntheticBaselinePassed: true,
   },
 ] as const
 
 const INITIAL_CHECKED: Record<string, boolean> = Object.fromEntries(
-  PILLAR_CHECKS.map((item) => [item.id, item.verifiedPassed]),
+  PILLAR_CHECKS.map((item) => [item.id, item.implementedOnThisSite]),
 )
 
 export function AgenticWebChecklist({
@@ -96,14 +104,14 @@ export function AgenticWebChecklist({
     [],
   )
 
-  const currentScore = useMemo(() => {
-    const raw = PILLAR_CHECKS.reduce(
-      (sum, item) => sum + (checked[item.id] ? item.points : 0),
-      0,
-    )
-    if (raw === totalPossible) return 96
-    return raw
-  }, [checked, totalPossible])
+  const currentScore = useMemo(
+    () =>
+      PILLAR_CHECKS.reduce(
+        (sum, item) => sum + (checked[item.id] ? item.points : 0),
+        0,
+      ),
+    [checked],
+  )
 
   const passedCount = useMemo(
     () => PILLAR_CHECKS.filter((item) => checked[item.id]).length,
@@ -115,12 +123,16 @@ export function AgenticWebChecklist({
     [selectedId],
   )
 
-  function applyPreset(mode: 'baseline' | 'verified') {
+  function applyPreset(mode: 'this-site' | 'synthetic-baseline' | 'all-pillars') {
     setChecked(
       Object.fromEntries(
         PILLAR_CHECKS.map((item) => [
           item.id,
-          mode === 'baseline' ? item.baselinePassed : item.verifiedPassed,
+          mode === 'this-site'
+            ? item.implementedOnThisSite
+            : mode === 'synthetic-baseline'
+              ? item.syntheticBaselinePassed
+              : true,
         ]),
       ),
     )
@@ -137,34 +149,42 @@ export function AgenticWebChecklist({
       <div className="bp-frame bp-corners rounded-lg p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="eyebrow">Dual-audience readiness score</p>
+            <p className="eyebrow">Illustrative rubric worksheet (not an empirical benchmark)</p>
             <div className="mt-2 flex items-baseline gap-3" aria-live="polite">
               <span className="display text-4xl" style={{ color: 'var(--ink)' }}>
-                {currentScore}/100
+                {currentScore}/{totalPossible}
               </span>
               <span className={`verdict ${scoreTone}`}>
-                {passedCount} of {PILLAR_CHECKS.length} pillars active
+                {passedCount} of {PILLAR_CHECKS.length} pillars selected
               </span>
             </div>
             <p className="mt-2 text-sm" style={{ color: 'var(--ink-2)' }}>
-              96/100 represents full six-pillar conformance with 4 points reserved for live edge canary verification.
+              Weights sum directly across the six controls. Default preset shows only the pillars currently implemented
+              in <code className="mono">site/</code>.
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Readiness presets">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Worksheet presets">
             <button
               type="button"
               className="btn btn-quiet text-sm"
-              onClick={() => applyPreset('baseline')}
+              onClick={() => applyPreset('this-site')}
             >
-              Load 28/100 baseline
+              This site&apos;s live status
+            </button>
+            <button
+              type="button"
+              className="btn btn-quiet text-sm"
+              onClick={() => applyPreset('synthetic-baseline')}
+            >
+              Synthetic fixture baseline
             </button>
             <button
               type="button"
               className="btn btn-primary text-sm"
-              onClick={() => applyPreset('verified')}
+              onClick={() => applyPreset('all-pillars')}
             >
-              Load 96/100 verified target
+              Full 6-pillar reference
             </button>
           </div>
         </div>
@@ -208,12 +228,12 @@ export function AgenticWebChecklist({
                     {item.title}
                   </span>
                   <span className="mono mt-1 block text-xs" style={{ color: 'var(--ink-2)' }}>
-                    {item.probeTarget}
+                    {item.thisSiteEvidence}
                   </span>
                 </button>
 
-                <span className={`verdict ${isChecked ? 'v-pass' : 'v-fail'}`}>
-                  {isChecked ? 'PASS' : 'FAIL'}
+                <span className={`verdict ${isChecked ? 'v-pass' : 'v-open'}`}>
+                  {isChecked ? `${item.points} pts` : '0 pts'}
                 </span>
               </li>
             )
@@ -226,13 +246,16 @@ export function AgenticWebChecklist({
           aria-live="polite"
         >
           <p className="eyebrow" style={{ color: 'rgba(236,233,225,0.55)' }}>
-            Pillar {activeItem.pillarNumber} · {activeItem.points} pts
+            Pillar {activeItem.pillarNumber} · {activeItem.points} pts ·{' '}
+            {activeItem.implementedOnThisSite ? 'Deployed on this site' : 'Reference pattern only'}
           </p>
           <h3 className="mt-2 text-2xl leading-snug" style={{ color: 'var(--night-paper)' }}>
             {activeItem.title}
           </h3>
 
           <dl className="studio-dl mt-5">
+            <dt>Status in this repository</dt>
+            <dd className="mono text-xs">{activeItem.thisSiteEvidence}</dd>
             <dt>HTTP / runtime probe</dt>
             <dd className="mono text-xs">{activeItem.probeTarget}</dd>
             <dt>Canonical source</dt>
