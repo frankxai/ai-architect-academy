@@ -48,8 +48,6 @@ const SOCRATIC_PROMPTS: Record<string, string> = {
     'Every safety and eval gate passed, yet gate.decisions is red. Looking at the four decisions above, which plane has no accountable owner and which files import model SDKs directly?',
   'personal-ai-coe':
     'All four architecture decisions are MADE, yet gate.operate is red. Inspect the lifecycle gates above: which operational procedure was written down without ever recording a dry-run exit status?',
-  'agentic-web-surface-2026':
-    'The trust and evals gates are red at 28/100 readiness. Using only the decisions and gate notes above, which three gaps cause CDN cache poisoning, mutable client state, and unsafe browser actions?',
 }
 
 const LENS_DECISIONS: Record<PlaneLens, readonly string[]> = {

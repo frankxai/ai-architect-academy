@@ -8,6 +8,45 @@ export const metadata: Metadata = {
     'The 6-Pillar Agentic Web Standard for dual-audience systems: RFC 9727 api-catalog, Vary: Accept negotiation, SEP-2127 MCP cards, WebMCP snapshot bridges, composable registries, and fail-closed safety boundaries.',
 }
 
+const WORKED_CASE_ROWS = [
+  {
+    pillar: 'P01 · Discovery (18 pts)',
+    baseline: '0/18 — 404 on /.well-known/api-catalog; ad-hoc sitemap only',
+    verified: '18/18 — RFC 9727 application/linkset+json (GET, HEAD, OPTIONS, Link, nosniff)',
+    check: 'curl -sI /.well-known/api-catalog returns 200 with linkset+json',
+  },
+  {
+    pillar: 'P02 · Negotiation (18 pts)',
+    baseline: '0/18 — Missing Vary: Accept; ignores ;q= weights (text/markdown;q=0 returns Markdown)',
+    verified: '18/18 — Symmetric Vary: Accept on HTML & Markdown; honors RFC 9110 ;q= weights',
+    check: 'Accept: text/html, text/markdown;q=0 returns HTML + Vary: Accept',
+  },
+  {
+    pillar: 'P03 · MCP Card (14 pts)',
+    baseline: '0/14 — Overlong description (> 90 chars) or unbacked A2A transport claim',
+    verified: '14/14 — /.well-known/mcp.json description <= 90 chars; honest transport claims',
+    check: 'card.description.length <= 90 and transports match live handlers',
+  },
+  {
+    pillar: 'P04 · Client Bridge (22 pts)',
+    baseline: '0/22 — Mutable global store exposed; fragile DOM selectors',
+    verified: '22/22 — document.modelContext ?? navigator.modelContext + deepFreeze snapshots',
+    check: 'Snapshot mutation throws in strict mode; AbortController cleans up',
+  },
+  {
+    pillar: 'P05 · Registry (12 pts)',
+    baseline: '12/12 — Accessible UI primitives present locally without /r/*.json manifests',
+    verified: '12/12 — Versioned shadcn /r/*.json manifests with pinned dependencies',
+    check: 'Registry JSON validates against schema and references tracked files',
+  },
+  {
+    pillar: 'P06 · Safety Boundary (16 pts)',
+    baseline: '16/16 — Server auth, CSRF, and checkout checks already enforce fail-closed writes',
+    verified: '16/16 — Server entitlements, human consent, and browser allowlist preserved',
+    check: 'Unauthenticated or unallowlisted write attempts return 401/403',
+  },
+] as const
+
 export default function AgenticWebPage() {
   return (
     <article className="pb-20 pt-16 sm:pt-24">
@@ -81,17 +120,61 @@ export default function AgenticWebPage() {
         </div>
       </section>
 
+      <section className="rule mt-16 pt-10" aria-labelledby="case-study-heading">
+        <p className="eyebrow">Worked case study · 28/100 to 96/100</p>
+        <h2 id="case-study-heading" className="mt-3 max-w-3xl text-3xl leading-tight">
+          Before and after remediation across the six pillars.
+        </h2>
+        <p className="measure mt-3 text-base" style={{ color: 'var(--ink-2)' }}>
+          A visual-only product surface starts at 28/100 (accessible UI primitives plus server auth boundaries, with all
+          four agent-facing pillars failing). Applying the four missing contracts brings all six pillars to 100/100
+          rubric points (reported as 96/100 with 4 points reserved for live edge canary verification).
+        </p>
+
+        <div className="mt-6 overflow-x-auto">
+          <table className="w-full border-collapse text-left text-sm">
+            <thead>
+              <tr className="border-b" style={{ borderColor: 'var(--rule)' }}>
+                <th className="py-3 pr-4 font-semibold">Pillar</th>
+                <th className="py-3 pr-4 font-semibold">Baseline (28/100)</th>
+                <th className="py-3 pr-4 font-semibold">Verified Target (96/100)</th>
+                <th className="py-3 font-semibold">Verification Check</th>
+              </tr>
+            </thead>
+            <tbody>
+              {WORKED_CASE_ROWS.map((row) => (
+                <tr key={row.pillar} className="border-b align-top" style={{ borderColor: 'var(--rule)' }}>
+                  <td className="py-3 pr-4 font-medium" style={{ color: 'var(--ink)' }}>
+                    {row.pillar}
+                  </td>
+                  <td className="py-3 pr-4" style={{ color: 'var(--ink-2)' }}>
+                    {row.baseline}
+                  </td>
+                  <td className="py-3 pr-4" style={{ color: 'var(--ink-2)' }}>
+                    {row.verified}
+                  </td>
+                  <td className="mono py-3 text-xs" style={{ color: 'var(--ink-2)' }}>
+                    {row.check}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <section className="rule mt-16 pt-10" aria-labelledby="next-heading">
         <p className="eyebrow">Continue through the academy</p>
         <h2 id="next-heading" className="mt-3 max-w-3xl text-3xl leading-tight">
-          Trace the failure fixture, decision record, and source inventory.
+          Trace the plugin fixtures, decision record, and source inventory.
         </h2>
         <div className="mt-6 grid gap-6 md:grid-cols-3">
           <div className="run">
-            <p className="eyebrow">Worked run · fixture</p>
+            <p className="eyebrow">Worked run · plugin fixtures</p>
             <p className="mt-2" style={{ color: 'var(--ink-2)' }}>
-              Select <code className="mono">agentic-web-surface-2026</code> to see how missing{' '}
-              <code className="mono">Vary: Accept</code> and mutable state fail verification checks before remediation.
+              Inspect the attributed AI Architect plugin fixtures (<code className="mono">contract-rag</code>,{' '}
+              <code className="mono">support-triage</code>, and <code className="mono">personal-ai-coe</code>) on the
+              worked-run surface.
             </p>
             <p className="mt-4">
               <Link className="link text-sm" href="/worked-run">

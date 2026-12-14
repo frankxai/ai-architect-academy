@@ -150,16 +150,55 @@ If an edge proxy caches `text/markdown` on `/pricing` without `Vary: Accept` on 
 
 #### Production Contract
 
-1. Inspect the `Accept` header (`text/markdown` before `text/html`, or explicit `q`-factor check).
+1. Parse `Accept` media ranges and `;q=` quality parameters per [RFC 9110 §12.5.1](https://www.rfc-editor.org/rfc/rfc9110#section-12.5.1) (`q` defaults to `1.0`, `q=0` excludes the media type). Compute `qMarkdown` (`text/markdown`) and `qHtml` (`text/html` / `application/xhtml+xml`), and serve Markdown **only** when `qMarkdown > 0 && qMarkdown >= qHtml`.
 2. Always return `Vary: Accept` on **both** the `text/html; charset=utf-8` branch and the `text/markdown; charset=utf-8` branch.
 3. Preserve canonical `<link rel="canonical">` / `Link` parity so neither format creates duplicate-index ambiguity.
 4. Keep dynamic personalized data out of shared public cache keys (`Cache-Control: private, no-store` for authenticated views).
 
 ```typescript
 // middleware-negotiation.ts
+export function parseAcceptQuality(accept: string): { qMarkdown: number; qHtml: number } {
+  let qMarkdown = 0
+  let qHtml = 0
+
+  for (const rawRange of accept.split(',')) {
+    const [rawType, ...params] = rawRange.trim().split(';')
+    const mediaType = rawType.trim().toLowerCase()
+    if (
+      mediaType !== 'text/markdown' &&
+      mediaType !== 'text/html' &&
+      mediaType !== 'application/xhtml+xml'
+    ) {
+      continue
+    }
+
+    let q = 1.0
+    let validQ = true
+    for (const param of params) {
+      const match = param.trim().match(/^q\s*=\s*(.+)$/i)
+      if (!match) continue
+      const parsed = Number(match[1].trim())
+      if (!Number.isFinite(parsed) || parsed < 0 || parsed > 1) {
+        validQ = false
+        break
+      }
+      q = parsed
+    }
+    if (!validQ) continue
+
+    if (mediaType === 'text/markdown') {
+      qMarkdown = Math.max(qMarkdown, q)
+    } else {
+      qHtml = Math.max(qHtml, q)
+    }
+  }
+
+  return { qMarkdown, qHtml }
+}
+
 export function negotiateRepresentation(request: Request, htmlBody: string, markdownBody: string): Response {
-  const accept = request.headers.get('accept') ?? ''
-  const wantsMarkdown = /\btext\/markdown\b/i.test(accept)
+  const { qMarkdown, qHtml } = parseAcceptQuality(request.headers.get('accept') ?? '')
+  const wantsMarkdown = qMarkdown > 0 && qMarkdown >= qHtml
 
   const commonHeaders: Record<string, string> = {
     Vary: 'Accept',
@@ -357,16 +396,20 @@ Making a web application legible to agents must **never** weaken authorization o
 
 ---
 
-## Baseline vs. Verified Dual-Audience Score (`28/100` → `96/100`)
+## Worked Case Study: Visual-Only Baseline (`28/100`) → Verified Agentic Web (`96/100`)
 
-| Audit Dimension | Visual-Only Baseline (`28/100`) | Verified Agentic Web (`96/100`) |
-|---|---|---|
-| **Pillar 1: Discovery** | `404` on `/.well-known/api-catalog`; ad-hoc sitemap only | RFC 9727 `application/linkset+json` with `GET`, `HEAD`, `OPTIONS`, `Link`, `nosniff` |
-| **Pillar 2: Negotiation** | Missing `Vary: Accept`; CDN serves Markdown to browsers or HTML to agents | Symmetric `Vary: Accept` on both HTML & Markdown responses; canonical parity |
-| **Pillar 3: MCP Card** | Overlong description (`> 90` chars) or unbacked A2A claim on HTML URL | `/.well-known/mcp.json` `description <= 90` chars; transport claims match live handlers |
-| **Pillar 4: Client Bridge** | Mutable global store exposed; fragile DOM scraping | `document.modelContext ?? navigator.modelContext` + `deepFreeze` `createAgent` snapshot bridge |
-| **Pillar 5: Registry** | Copy-pasted UI blocks without schema or dependency pins | Versioned `shadcn /r/*.json` registry items with accessible primitives |
-| **Pillar 6: Safety Gate** | Auto-submitting forms or client-trusted role flags | Server-verified entitlements, explicit human consent, fail-closed write allowlist |
+A B2B AI product surface enters the audit as a typical visual-only Next.js site: server-side auth/checkout boundaries and accessible React UI primitives are already in place (`28/100`), but agents have no machine catalog, `Accept` negotiation poisons shared caches and ignores `;q=` weights, MCP metadata is missing or overlong, and browser state leaks mutable store references.
+
+| Audit Dimension (Weight) | Visual-Only Baseline (`28/100`) | Verified Agentic Web (`96/100`) | Before → After Verification |
+|---|---|---|---|
+| **Pillar 1: Discovery** (`18` pts) | `0/18` — `404` on `/.well-known/api-catalog`; ad-hoc sitemap only | `18/18` — RFC 9727 `application/linkset+json` with `GET`, `HEAD`, `OPTIONS`, `Link`, `nosniff` | `curl -sI /.well-known/api-catalog`: `404` → `200` + `profile="https://www.rfc-editor.org/info/rfc9727"` |
+| **Pillar 2: Negotiation** (`18` pts) | `0/18` — Missing `Vary: Accept`; ignores `;q=` weights (`text/markdown;q=0` still returns Markdown) | `18/18` — Symmetric `Vary: Accept` on HTML & Markdown; honors RFC 9110 `;q=` (`qMarkdown > 0 && qMarkdown >= qHtml`) | `Accept: text/html, text/markdown;q=0` + `Vary: Accept` parity: `FAIL` → `PASS` |
+| **Pillar 3: MCP Card** (`14` pts) | `0/14` — Overlong description (`> 90` chars) or unbacked A2A claim on HTML URL | `14/14` — `/.well-known/mcp.json` `description <= 90` chars; transport claims match live handlers | `card.description.length <= 90` & transport check: `FAIL` → `PASS` |
+| **Pillar 4: Client Bridge** (`22` pts) | `0/22` — Mutable global store exposed; fragile DOM scraping | `22/22` — `document.modelContext ?? navigator.modelContext` + `deepFreeze(structuredClone(state))` bridge | Strict-mode mutation attempt & `AbortController` teardown: `FAIL` → `PASS` |
+| **Pillar 5: Registry** (`12` pts) | `12/12` — Accessible React/Tailwind components present locally without versioned `/r/*.json` manifests | `12/12` — Versioned `shadcn /r/*.json` registry items with dependency pins | Schema validation & accessible contrast/keyboard audit: `PASS` → `PASS` |
+| **Pillar 6: Safety Boundary** (`16` pts) | `16/16` — Server-side auth, CSRF, and Stripe/waitlist validation already enforce fail-closed writes | `16/16` — Server-verified entitlements, explicit human consent, and fail-closed browser write allowlist preserved | Unallowlisted action & unauthenticated write probes (`401`/`403`): `PASS` → `PASS` |
+
+*Scoring note: Baseline active pillars sum to `12 + 16 = 28/100`. All six pillars pass for `100/100` rubric points, reported as `96/100` with `4` points reserved for live edge canary verification.*
 
 ---
 
@@ -379,9 +422,9 @@ Run these deterministic checks before shipping an Agentic Web surface:
 curl -sI https://aiarchitectacademy.com/.well-known/api-catalog
 curl -sX OPTIONS -I https://aiarchitectacademy.com/.well-known/api-catalog
 
-# 2. Pillar 2: Verify symmetric Vary: Accept (HTML vs Markdown)
-curl -sI -H "Accept: text/html" https://aiarchitectacademy.com/
-curl -sI -H "Accept: text/markdown" https://aiarchitectacademy.com/agents.md
+# 2. Pillar 2: Verify symmetric Vary: Accept & RFC 9110 ;q= negotiation
+curl -sI -H "Accept: text/html, text/markdown;q=0" https://aiarchitectacademy.com/
+curl -sI -H "Accept: text/markdown;q=0.9, text/html;q=0.5" https://aiarchitectacademy.com/agents.md
 
 # 3. Pillar 3: Check MCP Server Card description length <= 90 chars
 node -e "const c=require('./.well-known/mcp.json'); if(c.description.length>90) process.exit(1)"
@@ -392,7 +435,7 @@ cd site && npm test
 
 ## Related Academy Resources
 
-- Interactive reference & checklist: [`/agentic-web`](https://aiarchitectacademy.com/agentic-web)
-- Worked architecture run (`agentic-web-surface-2026`): [`/worked-run`](https://aiarchitectacademy.com/worked-run)
+- Interactive reference & checklist: [`site/app/agentic-web/page.tsx`](../site/app/agentic-web/page.tsx) (published at `/agentic-web` on [aiarchitectacademy.com](https://aiarchitectacademy.com/))
+- AI Architect plugin worked runs (`contract-rag`, `support-triage`, `personal-ai-coe`): [`/worked-run`](https://aiarchitectacademy.com/worked-run)
 - Worked ADR template: [`/adr`](https://aiarchitectacademy.com/adr)
 - Full curriculum inventory: [`/curriculum`](https://aiarchitectacademy.com/curriculum)

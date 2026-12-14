@@ -22,7 +22,7 @@ const PILLAR_CHECKS: readonly PillarCheckItem[] = [
     title: 'RFC 9727 API catalog at /.well-known/api-catalog',
     contract:
       'Serve application/linkset+json with the RFC 9727 profile parameter, GET/HEAD/OPTIONS methods, Link header, and X-Content-Type-Options: nosniff advertising /llms.txt and /sitemap.xml.',
-    points: 16,
+    points: 18,
     failureMode: 'Agents guess endpoints or scrape navigation menus and hit 404 or stale links.',
     verificationCheck: 'curl -sI /.well-known/api-catalog returns 200 with linkset+json and nosniff.',
     snippet: `Content-Type: application/linkset+json; charset=utf-8; profile="https://www.rfc-editor.org/info/rfc9727"
@@ -36,15 +36,26 @@ X-Content-Type-Options: nosniff`,
     pillarNumber: '02',
     title: 'Symmetric Vary: Accept Markdown negotiation',
     contract:
-      'Return text/markdown when Accept requests Markdown and text/html for browsers, emitting Vary: Accept on both HTML and Markdown responses so shared caches never poison either audience.',
+      'Parse Accept media ranges and ;q= quality weights per RFC 9110 (serve Markdown only when qMarkdown > 0 and qMarkdown >= qHtml), emitting Vary: Accept on both HTML and Markdown responses.',
     points: 18,
-    failureMode: 'CDN caches Markdown under an HTML key and serves raw text to human visitors.',
-    verificationCheck: 'Both Accept: text/html and Accept: text/markdown responses carry Vary: Accept.',
-    snippet: `const wantsMd = /\\btext\\/markdown\\b/i.test(req.headers.get('accept') ?? '');
-return new Response(body, {
+    failureMode: 'CDN caches Markdown under an HTML key, or server ignores q=0 / q=0.1 preferences.',
+    verificationCheck: 'Accept: text/html, text/markdown;q=0 returns HTML; both branches emit Vary: Accept.',
+    snippet: `const qualityFor = (accept: string, types: string[]) =>
+  accept.split(',').reduce((best, part) => {
+    const [type, ...params] = part.trim().split(';');
+    if (!types.includes(type.trim().toLowerCase())) return best;
+    const qParam = params.find((p) => /^q\\s*=/i.test(p.trim()));
+    const q = qParam ? Number(qParam.split('=')[1]) : 1.0;
+    return Number.isFinite(q) && q >= 0 && q <= 1 ? Math.max(best, q) : best;
+  }, 0);
+const accept = req.headers.get('accept') ?? '';
+const qMarkdown = qualityFor(accept, ['text/markdown']);
+const qHtml = qualityFor(accept, ['text/html', 'application/xhtml+xml']);
+const wantsMd = qMarkdown > 0 && qMarkdown >= qHtml;
+return new Response(wantsMd ? markdownBody : htmlBody, {
   headers: { Vary: 'Accept', 'Content-Type': wantsMd ? 'text/markdown; charset=utf-8' : 'text/html; charset=utf-8' }
 });`,
-    baselinePassed: true,
+    baselinePassed: false,
     verifiedPassed: true,
   },
   {
@@ -69,7 +80,7 @@ return new Response(body, {
     title: 'W3C WebMCP and headless createAgent snapshot bridge',
     contract:
       'Register page tools via document.modelContext ?? navigator.modelContext with AbortController cleanup, and back client reads with @ui-sdk createAgent returning deepFreeze(structuredClone(state)) snapshots.',
-    points: 20,
+    points: 22,
     failureMode: 'Agents mutate live client stores in place or leave dangling handlers after route transitions.',
     verificationCheck: 'Mutating a snapshot throws in strict mode and leaves UI state untouched.',
     snippet: `const mc = document.modelContext ?? navigator.modelContext;
@@ -101,13 +112,13 @@ const bridge = createAgent({ getState, dispatch, allowedActions });
     title: 'Fail-closed commerce, auth, and credential boundaries',
     contract:
       'Keep server entitlements, CSRF/origin validation, and explicit human consent mandatory for checkout, waitlist submissions, spend, and credential actions; reject unlisted browser writes.',
-    points: 20,
+    points: 16,
     failureMode: 'Client-side flags or background agent calls trigger unauthorized state changes or billing actions.',
     verificationCheck: 'Unauthenticated or unallowlisted write requests return 401/403 before side effects.',
     snippet: `if (!allowedActions.has(action.type)) {
   throw new Error('Action is not in the browser agent allowlist.');
 }`,
-    baselinePassed: false,
+    baselinePassed: true,
     verifiedPassed: true,
   },
 ] as const

@@ -64,3 +64,25 @@ test('/agentic-web is registered in sitemap.ts and llms.txt', () => {
   assert.match(llms, /\/agentic-web/)
   assert.match(llms, /\/\.well-known\/api-catalog/)
 })
+
+test('AgenticWebChecklist baseline fails Vary: Accept and sums to 28/100', () => {
+  const checklist = read('components/AgenticWebChecklist.tsx')
+  const items = [...checklist.matchAll(/id:\s*'([^']+)'[\s\S]*?points:\s*(\d+)[\s\S]*?baselinePassed:\s*(true|false)/g)]
+  assert.equal(items.length, 6, 'expected 6 pillars in AgenticWebChecklist.tsx')
+
+  const byId = Object.fromEntries(items.map(([, id, pts, base]) => [id, { points: Number(pts), baseline: base === 'true' }]))
+  assert.equal(byId['vary-accept']?.baseline, false, 'vary-accept must fail in baseline preset')
+
+  const totalPoints = Object.values(byId).reduce((sum, x) => sum + x.points, 0)
+  const baselineScore = Object.values(byId).reduce((sum, x) => sum + (x.baseline ? x.points : 0), 0)
+  assert.equal(totalPoints, 100)
+  assert.equal(baselineScore, 28)
+
+  assert.match(checklist, /qMarkdown > 0 && qMarkdown >= qHtml/)
+})
+
+test('pattern doc Accept ;q= quality negotiation helper honors q=0 and q preferences', () => {
+  const md = fs.readFileSync(new URL('../../../01-design-patterns/agentic-web-architecture-pattern.md', import.meta.url), 'utf8')
+  assert.match(md, /qMarkdown > 0 && qMarkdown >= qHtml/)
+  assert.doesNotMatch(md, /https:\/\/aiarchitectacademy\.com\/agentic-web\b/)
+})
