@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-11-14",
+  "measuredAt": "2026-12-14",
   "repo": "https://github.com/frankxai/ai-architect-academy",
   "sections": [
     {
@@ -7,6 +7,10 @@
       "label": "Design patterns",
       "dir": "01-design-patterns",
       "items": [
+        {
+          "title": "Agentic Web Architecture Pattern",
+          "href": "https://github.com/frankxai/ai-architect-academy/tree/main/01-design-patterns/agentic-web-architecture-pattern.md"
+        },
         {
           "title": "AI Gateway Pattern",
           "href": "https://github.com/frankxai/ai-architect-academy/tree/main/01-design-patterns/ai-gateway-pattern.md"
@@ -72,7 +76,7 @@
           "href": "https://github.com/frankxai/ai-architect-academy/tree/main/01-design-patterns/vulnerability-management.md"
         }
       ],
-      "count": 16
+      "count": 17
     },
     {
       "id": "labs",

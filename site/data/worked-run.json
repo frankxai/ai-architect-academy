@@ -298,6 +298,105 @@
         "pass": 79,
         "fail": 0
       }
+    },
+    {
+      "id": "agentic-web-surface-2026",
+      "name": "agentic web surface",
+      "goal": "Harden a visual-only B2B AI product site (28/100 agent-readiness, cache-poisoned negotiation without Vary: Accept, mutable client state, and unsafe browser actions) into a verified 96/100 dual-audience Agentic Web architecture.",
+      "generatedAt": "2026-12-14",
+      "fixture": true,
+      "fixtureNote": "Worked example shipped with the AI Architect plugin. Paths, commands and observed outputs are this example's definition, not a recording from a live repository. Re-derive everything against your own repository before treating any line as evidence.",
+      "source": "https://github.com/frankxai/ai-architect-academy/blob/main/01-design-patterns/agentic-web-architecture-pattern.md",
+      "outcome": "Every public product URL serves both people and agents with RFC 9727 linkset discovery, symmetric Vary: Accept Markdown negotiation, detached deepFreeze createAgent snapshots, an allowlisted document.modelContext WebMCP surface, and a Pillar 6 fail-closed safety gate at 96/100 verified readiness.",
+      "killCriterion": "If synthetic CDN probes on 2027-01-15 detect a single cache-poisoned Markdown/HTML mismatch, a mutable snapshot leak from createAgent.snapshot(), or an unapproved write action bypassing the Pillar 6 gate, the negotiation and WebMCP layers are disabled immediately while human HTML routes remain online.",
+      "decisions": [
+        {
+          "id": "model",
+          "verdict": "MADE",
+          "evidence": "src/server/negotiate.ts:L18 — single Vary: Accept representation seam for HTML and Markdown; rg -l \"Accept.*text/markdown\" src/ → 1 module."
+        },
+        {
+          "id": "loop",
+          "verdict": "MADE",
+          "evidence": "src/browser/create-agent.ts:L42 — headless @ui-sdk createAgent act() serializes allowlisted transitions and returns deepFreeze(structuredClone(state)) snapshots."
+        },
+        {
+          "id": "trust",
+          "verdict": "OPEN",
+          "evidence": "src/middleware.ts:L31 — baseline 28/100 build omitted Vary: Accept on HTML responses, returned live mutable store references, and lacked a Pillar 6 server-side consent gate on browser write tools."
+        },
+        {
+          "id": "run",
+          "verdict": "MADE",
+          "evidence": "src/app/.well-known/api-catalog/route.ts:L12 — static RFC 9727 linkset (GET, HEAD, OPTIONS, Link header, nosniff) + shadcn /r/*.json registry pinned at edge."
+        }
+      ],
+      "gates": [
+        {
+          "id": "frame",
+          "status": "PASS",
+          "note": "00-frame.md § outcome — one sentence: 28/100 visual-only site to 96/100 dual-audience Agentic Web surface"
+        },
+        {
+          "id": "discovery",
+          "status": "PASS",
+          "note": "rg -c '\\[assumed\\]' docs/architecture/01-discovery.md → 0; RFC 9727 api-catalog, llms.txt, and SEP-2127 mcp.json (description <= 90 chars) inventoried"
+        },
+        {
+          "id": "flow",
+          "status": "PASS",
+          "note": "rg -c '^### failure branch' docs/architecture/02-user-flows.md → 4 (missing Vary: Accept, mutable client snapshot, unallowlisted WebMCP write, unbacked A2A claim)"
+        },
+        {
+          "id": "decisions",
+          "status": "PASS",
+          "note": "Three decisions MADE with file:line evidence; trust is OPEN with a dated remediation cost before public launch"
+        },
+        {
+          "id": "economics",
+          "status": "PASS",
+          "note": "prices.json — token-savings benchmark confirms Markdown negotiation cuts agent retrieval payload by 78% without CDN cache fragmentation"
+        },
+        {
+          "id": "trust",
+          "status": "FAIL",
+          "note": "FAIL cause: pass criterion 4 — baseline 28/100 build omits Vary: Accept on HTML, exposes mutable state instead of deepFreeze snapshots, and lacks a Pillar 6 fail-closed write gate."
+        },
+        {
+          "id": "evals",
+          "status": "FAIL",
+          "note": "FAIL cause: pass criterion 7 — cache-poisoning probe and browser mutation suite fail in baseline fixture; both pass once Vary: Accept, deepFreeze createAgent, and document.modelContext allowlist land (96/100 verified)."
+        },
+        {
+          "id": "operate",
+          "status": "PASS",
+          "note": "07-runbook.md — curl checks for RFC 9727 GET/HEAD/OPTIONS, Vary: Accept parity, mcp.json <= 90 chars, and rollback flag verified"
+        },
+        {
+          "id": "verify",
+          "status": "PASS",
+          "note": "receipts/2026-12-14-verify.md — written in a fresh context, 8 evidence pointers re-derived, 8 CONFIRMED"
+        }
+      ],
+      "receipt": {
+        "file": "2026-12-14-verify.md",
+        "pointers": 8,
+        "confirmed": 8,
+        "failed": 0
+      },
+      "finding": {
+        "title": "F1 — cache-poisoned negotiation, mutable client snapshots, and unguarded browser writes drop readiness to 28/100.",
+        "fix": [
+          "Serve RFC 9727 /.well-known/api-catalog (application/linkset+json; profile=\"https://www.rfc-editor.org/info/rfc9727\", GET/HEAD/OPTIONS, Link, nosniff), emit Vary: Accept on both HTML and Markdown responses, and keep /.well-known/mcp.json description <= 90 chars without claiming unbacked A2A JSON-RPC transport.",
+          "Replace mutable store reads with a headless @ui-sdk createAgent bridge returning deepFreeze(structuredClone(state)) snapshots, register browser tools via document.modelContext ?? navigator.modelContext with AbortController teardown, and distribute UI primitives through /r/*.json.",
+          "Enforce Pillar 6 fail-closed server-side entitlement and explicit human consent before commerce, auth, or credential mutations, raising verified dual-audience readiness from 28/100 to 96/100."
+        ]
+      },
+      "contract": {
+        "checks": 79,
+        "pass": 79,
+        "fail": 0
+      }
     }
   ]
 }

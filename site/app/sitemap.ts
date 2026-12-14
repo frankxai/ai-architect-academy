@@ -24,6 +24,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.85,
     })),
     { url: `${SITE}/adr`, changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${SITE}/agentic-web`, changeFrequency: 'weekly', priority: 0.9 },
     { url: `${SITE}/worked-run`, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${SITE}/curriculum`, changeFrequency: 'weekly', priority: 0.8 },
   ]
