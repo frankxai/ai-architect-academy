@@ -87,10 +87,11 @@ test('AgenticWebChecklist baseline fails Vary: Accept and sums to 28/100', () =>
   assert.equal(baselineScore, 28)
 })
 
-test('canonical pattern doc enforces RFC 9110 ;q= negotiation, <=90 char MCP description, WebMCP rollback, and typed-array snapshot safety', () => {
+test('canonical pattern doc enforces RFC 9110 ;q= + wildcard specificity negotiation, <=90 char MCP description, WebMCP rollback, and plain-JSON snapshot validation', () => {
   const md = fs.readFileSync(new URL('../../../01-design-patterns/agentic-web-architecture-pattern.md', import.meta.url), 'utf8')
-  assert.match(md, /qMarkdown > 0 && qMarkdown >= qHtml/)
-  assert.match(md, /ArrayBuffer\.isView/)
+  assert.match(md, /resolveMediaQuality/)
+  assert.match(md, /prefersMarkdown/)
+  assert.match(md, /assertPlainJsonValue/)
   assert.match(md, /Promise\.allSettled\(pending\)/)
   assert.doesNotMatch(md, /https:\/\/aiarchitectacademy\.com\/agentic-web\b/)
 

@@ -167,20 +167,32 @@ If an edge proxy caches `text/markdown` on `/pricing` without `Vary: Accept` on 
 
 ```typescript
 // middleware-negotiation.ts
-export function parseAcceptQuality(accept: string): { qMarkdown: number; qHtml: number } {
-  let qMarkdown = 0
-  let qHtml = 0
+export interface MediaMatch {
+  readonly q: number
+  readonly specificity: number
+}
+
+/**
+ * Resolve quality and specificity for a concrete media type (e.g. "text/html" or "text/markdown")
+ * per RFC 9110 §12.5.1: exact "type/subtype" (3) beats "type/*" (2) beats "*/*" (1).
+ */
+export function resolveMediaQuality(accept: string, targetType: string): MediaMatch {
+  const [targetMain, targetSub] = targetType.toLowerCase().split('/')
+  let bestSpec = 0
+  let bestQ = 0
 
   for (const rawRange of accept.split(',')) {
-    const [rawType, ...params] = rawRange.trim().split(';')
-    const mediaType = rawType.trim().toLowerCase()
-    if (
-      mediaType !== 'text/markdown' &&
-      mediaType !== 'text/html' &&
-      mediaType !== 'application/xhtml+xml'
-    ) {
-      continue
-    }
+    const trimmed = rawRange.trim()
+    if (!trimmed) continue
+    const [rawType, ...params] = trimmed.split(';')
+    const [rangeMain, rangeSub] = rawType.trim().toLowerCase().split('/')
+    if (!rangeMain || !rangeSub) continue
+
+    let spec = 0
+    if (rangeMain === targetMain && rangeSub === targetSub) spec = 3
+    else if (rangeMain === targetMain && rangeSub === '*') spec = 2
+    else if (rangeMain === '*' && rangeSub === '*') spec = 1
+    else continue
 
     let q = 1.0
     let validQ = true
@@ -196,19 +208,41 @@ export function parseAcceptQuality(accept: string): { qMarkdown: number; qHtml: 
     }
     if (!validQ) continue
 
-    if (mediaType === 'text/markdown') {
-      qMarkdown = Math.max(qMarkdown, q)
-    } else {
-      qHtml = Math.max(qHtml, q)
+    if (spec > bestSpec || (spec === bestSpec && q > bestQ)) {
+      bestSpec = spec
+      bestQ = q
     }
   }
 
-  return { qMarkdown, qHtml }
+  return { q: bestSpec > 0 ? bestQ : 0, specificity: bestSpec }
+}
+
+export function parseAcceptQuality(accept: string): {
+  qMarkdown: number
+  qHtml: number
+  prefersMarkdown: boolean
+} {
+  if (!accept.trim()) {
+    return { qMarkdown: 0, qHtml: 1, prefersMarkdown: false }
+  }
+  const md = resolveMediaQuality(accept, 'text/markdown')
+  const html = resolveMediaQuality(accept, 'text/html')
+  const xhtml = resolveMediaQuality(accept, 'application/xhtml+xml')
+  const bestHtml =
+    html.q > xhtml.q || (html.q === xhtml.q && html.specificity >= xhtml.specificity)
+      ? html
+      : xhtml
+
+  const prefersMarkdown =
+    md.q > 0 &&
+    (md.q > bestHtml.q || (md.q === bestHtml.q && md.specificity > bestHtml.specificity))
+
+  return { qMarkdown: md.q, qHtml: bestHtml.q, prefersMarkdown }
 }
 
 export function negotiateRepresentation(request: Request, htmlBody: string, markdownBody: string): Response {
-  const { qMarkdown, qHtml } = parseAcceptQuality(request.headers.get('accept') ?? '')
-  const wantsMarkdown = qMarkdown > 0 && qMarkdown >= qHtml
+  const { prefersMarkdown } = parseAcceptQuality(request.headers.get('accept') ?? '')
+  const wantsMarkdown = prefersMarkdown
 
   const commonHeaders: Record<string, string> = {
     Vary: 'Accept',
@@ -341,43 +375,63 @@ A common client-side bug is returning live React store references from `agent.st
 Solve this with a headless `@ui-sdk` `createAgent` bridge that separates **state snapshots**, **serialized actions**, and **deeply frozen reads**:
 
 ```typescript
-// agent-bridge.ts (headless @ui-sdk createAgent pattern for JSON-serializable UI state)
+// agent-bridge.ts (headless @ui-sdk createAgent pattern for plain JSON UI state)
 export type JsonPrimitive = string | number | boolean | null
 export type JsonValue =
   | JsonPrimitive
   | readonly JsonValue[]
   | { readonly [key: string]: JsonValue }
+export type JsonObject = { readonly [key: string]: JsonValue }
 
-function normalizeForSnapshot<T>(value: T): T {
-  const raw = structuredClone(value)
-  const visit = (node: unknown): unknown => {
-    if (node === null || typeof node !== 'object') return node
-    if (ArrayBuffer.isView(node)) {
-      // Typed arrays with elements throw on Object.freeze(); project byte views to frozen number[].
-      const bytes = new Uint8Array(node.buffer, node.byteOffset, node.byteLength)
-      return Object.freeze(Array.from(bytes))
+export function assertPlainJsonValue(value: unknown, path = 'state'): void {
+  if (value === null) return
+  const kind = typeof value
+  if (kind === 'string' || kind === 'boolean') return
+  if (kind === 'number') {
+    if (!Number.isFinite(value)) {
+      throw new TypeError(`${path} must not contain NaN or Infinity.`)
     }
-    if (node instanceof ArrayBuffer) {
-      return Object.freeze(Array.from(new Uint8Array(node)))
-    }
-    if (Array.isArray(node)) {
-      return Object.freeze(node.map(visit))
-    }
-    const out: Record<string, unknown> = {}
-    for (const [k, v] of Object.entries(node as Record<string, unknown>)) {
-      out[k] = visit(v)
-    }
-    return Object.freeze(out)
+    return
   }
-  return visit(raw) as T
+  if (kind !== 'object') {
+    throw new TypeError(`${path} must be a plain JSON value (received ${kind}).`)
+  }
+  if (ArrayBuffer.isView(value) || value instanceof ArrayBuffer) {
+    throw new TypeError(`${path} must not contain ArrayBuffer or typed-array views; encode binary data before storing in UI agent state.`)
+  }
+  if (Array.isArray(value)) {
+    for (let i = 0; i < value.length; i += 1) {
+      assertPlainJsonValue(value[i], `${path}[${i}]`)
+    }
+    return
+  }
+  const proto = Object.getPrototypeOf(value)
+  if (proto !== Object.prototype && proto !== null) {
+    throw new TypeError(`${path} must be a plain JSON object.`)
+  }
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    assertPlainJsonValue(v, `${path}.${k}`)
+  }
 }
 
-export function deepFreeze<T>(value: T): Readonly<T> {
-  return normalizeForSnapshot(value)
+export function deepFreeze<T extends JsonValue>(value: T): Readonly<T> {
+  assertPlainJsonValue(value)
+  const cloned = structuredClone(value)
+  const freezeNode = (node: unknown): void => {
+    if (node === null || typeof node !== 'object') return
+    Object.freeze(node)
+    if (Array.isArray(node)) {
+      for (const item of node) freezeNode(item)
+    } else {
+      for (const prop of Object.values(node as Record<string, unknown>)) freezeNode(prop)
+    }
+  }
+  freezeNode(cloned)
+  return cloned
 }
 
 export interface AgentBridgeConfig<
-  TState extends Record<string, unknown>,
+  TState extends JsonObject,
   TAction extends { type: string },
 > {
   getState: () => TState
@@ -386,22 +440,23 @@ export interface AgentBridgeConfig<
 }
 
 export function createAgent<
-  TState extends Record<string, unknown>,
+  TState extends JsonObject,
   TAction extends { type: string },
 >(config: AgentBridgeConfig<TState, TAction>) {
   let busy = false
 
   return {
-    /** Always returns a detached, deeply frozen snapshot; typed-array views normalize safely. */
+    /** Validates plain-JSON invariant and returns a detached, deeply frozen snapshot preserving TState. */
     snapshot(): Readonly<TState> {
       return deepFreeze(config.getState())
     },
 
-    /** Serializes state transitions and rejects unallowlisted actions fail-closed. */
+    /** Serializes state transitions, validates action & resulting state as plain JSON, and fails closed. */
     async act(action: TAction): Promise<Readonly<TState>> {
       if (!config.allowedActions.has(action.type)) {
         throw new Error(`Action "${action.type}" is not in the browser agent allowlist.`)
       }
+      assertPlainJsonValue(action, 'action')
       if (busy) {
         throw new Error('Another agent action is in flight; retry after completion.')
       }
