@@ -5,7 +5,7 @@ import { GET, HEAD, OPTIONS } from '../../app/.well-known/api-catalog/route.ts'
 
 const read = (rel) => fs.readFileSync(new URL(`../../${rel}`, import.meta.url), 'utf8')
 
-test('RFC 9727 /.well-known/api-catalog serves GET, HEAD, and OPTIONS with required headers and targets', async () => {
+test('RFC 9727 /.well-known/api-catalog serves GET, HEAD, and OPTIONS with API item links and anchors', async () => {
   const getRes = GET()
   assert.equal(getRes.status, 200)
   assert.equal(
@@ -14,19 +14,29 @@ test('RFC 9727 /.well-known/api-catalog serves GET, HEAD, and OPTIONS with requi
   )
   assert.equal(getRes.headers.get('x-content-type-options'), 'nosniff')
   assert.match(getRes.headers.get('link') ?? '', /rel="api-catalog"/)
+  assert.match(getRes.headers.get('link') ?? '', /rel="item"/)
   assert.match(getRes.headers.get('allow') ?? '', /GET, HEAD, OPTIONS/)
 
   const body = await getRes.json()
-  assert.ok(Array.isArray(body.linkset) && body.linkset.length >= 1)
-  const entry = body.linkset[0]
-  const hrefs = [
+  assert.ok(Array.isArray(body.linkset) && body.linkset.length >= 2)
+  const catalogEntry = body.linkset[0]
+  const itemHrefs = (catalogEntry.item ?? []).map((x) => x.href)
+  assert.ok(itemHrefs.some((h) => h.endsWith('/.well-known/academy.json')), 'missing /.well-known/academy.json item')
+  assert.ok(itemHrefs.some((h) => h.endsWith('/.well-known/academy-sources.json')), 'missing /.well-known/academy-sources.json item')
+  assert.ok(itemHrefs.some((h) => h.endsWith('/api/waitlist')), 'missing /api/waitlist item')
+
+  const anchors = body.linkset.map((entry) => entry.anchor)
+  assert.ok(anchors.some((a) => a.endsWith('/.well-known/academy.json')), 'missing API-specific anchor for /.well-known/academy.json')
+
+  const allHrefs = body.linkset.flatMap((entry) => [
+    ...(entry.item ?? []).map((x) => x.href),
     ...(entry['service-doc'] ?? []).map((x) => x.href),
     ...(entry['service-meta'] ?? []).map((x) => x.href),
     ...(entry.describedby ?? []).map((x) => x.href),
-  ]
-  assert.ok(hrefs.some((h) => h.endsWith('/llms.txt')), 'missing /llms.txt')
-  assert.ok(hrefs.some((h) => h.endsWith('/sitemap.xml')), 'missing /sitemap.xml')
-  assert.ok(hrefs.some((h) => h.endsWith('/agentic-web')), 'missing /agentic-web')
+  ])
+  assert.ok(allHrefs.some((h) => h.endsWith('/llms.txt')), 'missing /llms.txt')
+  assert.ok(allHrefs.some((h) => h.endsWith('/sitemap.xml')), 'missing /sitemap.xml')
+  assert.ok(allHrefs.some((h) => h.endsWith('/agentic-web')), 'missing /agentic-web')
 
   const headRes = HEAD()
   assert.equal(headRes.status, 200)
@@ -41,20 +51,18 @@ test('RFC 9727 /.well-known/api-catalog serves GET, HEAD, and OPTIONS with requi
   assert.match(optRes.headers.get('link') ?? '', /rel="api-catalog"/)
 })
 
-test('/agentic-web public copy enforces guardrail vocabulary, WebMCP detection, and MCP card length', () => {
+test('/agentic-web links to canonical pattern source without duplicating teaching prose and obeys vocabulary rules', () => {
   const page = read('app/agentic-web/page.tsx')
   const checklist = read('components/AgenticWebChecklist.tsx')
   const combined = `${page}\n${checklist}`
 
   assert.doesNotMatch(combined, /\b(?:crew|lane|harness|gate|swarm)\b/i)
+  assert.match(combined, /01-design-patterns\/agentic-web-architecture-pattern\.md/)
   assert.match(combined, /document\.modelContext \?\? navigator\.modelContext/)
   assert.match(combined, /href="\/worked-run"/)
   assert.match(combined, /href="\/adr"/)
   assert.match(combined, /href="\/curriculum"/)
-
-  const mcpDescMatch = checklist.match(/"description":\s*"([^"]+)"/)
-  assert.ok(mcpDescMatch, 'missing MCP Server Card description example')
-  assert.ok(mcpDescMatch[1].length <= 90, `MCP card description exceeds 90 chars: ${mcpDescMatch[1].length}`)
+  assert.doesNotMatch(page, /WORKED_CASE_ROWS/)
 })
 
 test('/agentic-web is registered in sitemap.ts and llms.txt', () => {
@@ -77,12 +85,16 @@ test('AgenticWebChecklist baseline fails Vary: Accept and sums to 28/100', () =>
   const baselineScore = Object.values(byId).reduce((sum, x) => sum + (x.baseline ? x.points : 0), 0)
   assert.equal(totalPoints, 100)
   assert.equal(baselineScore, 28)
-
-  assert.match(checklist, /qMarkdown > 0 && qMarkdown >= qHtml/)
 })
 
-test('pattern doc Accept ;q= quality negotiation helper honors q=0 and q preferences', () => {
+test('canonical pattern doc enforces RFC 9110 ;q= negotiation, <=90 char MCP description, WebMCP rollback, and typed-array snapshot safety', () => {
   const md = fs.readFileSync(new URL('../../../01-design-patterns/agentic-web-architecture-pattern.md', import.meta.url), 'utf8')
   assert.match(md, /qMarkdown > 0 && qMarkdown >= qHtml/)
+  assert.match(md, /ArrayBuffer\.isView/)
+  assert.match(md, /Promise\.allSettled\(pending\)/)
   assert.doesNotMatch(md, /https:\/\/aiarchitectacademy\.com\/agentic-web\b/)
+
+  const mcpDescMatch = md.match(/"description":\s*"(Read-only[^"]+)"/)
+  assert.ok(mcpDescMatch, 'missing MCP Server Card description in pattern markdown')
+  assert.ok(mcpDescMatch[1].length <= 90, `MCP card description exceeds 90 chars: ${mcpDescMatch[1].length}`)
 })

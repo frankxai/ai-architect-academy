@@ -5,6 +5,8 @@ export const dynamic = 'force-static'
 
 const LINK_HEADER = [
   `<${SITE}/.well-known/api-catalog>; rel="api-catalog"`,
+  `<${SITE}/.well-known/academy.json>; rel="item"; type="application/json"`,
+  `<${SITE}/.well-known/academy-sources.json>; rel="item"; type="application/json"`,
   `<${SITE}/llms.txt>; rel="service-doc"; type="text/plain"`,
   `<${SITE}/sitemap.xml>; rel="service-meta"; type="application/xml"`,
 ].join(', ')
@@ -20,7 +22,23 @@ const CATALOG_HEADERS: Record<string, string> = {
 const API_CATALOG = {
   linkset: [
     {
-      anchor: `${SITE}/`,
+      anchor: `${SITE}/.well-known/api-catalog`,
+      item: [
+        { href: `${SITE}/.well-known/academy.json`, type: 'application/json' },
+        { href: `${SITE}/.well-known/academy-sources.json`, type: 'application/json' },
+        { href: `${SITE}/api/waitlist`, type: 'application/json' },
+      ],
+      'service-doc': [
+        { href: `${SITE}/llms.txt`, type: 'text/plain' },
+        { href: `${SITE}/agents.md`, type: 'text/markdown' },
+        { href: `${SITE}/agentic-web`, type: 'text/html' },
+      ],
+      'service-meta': [
+        { href: `${SITE}/sitemap.xml`, type: 'application/xml' },
+      ],
+    },
+    {
+      anchor: `${SITE}/.well-known/academy.json`,
       'service-doc': [
         { href: `${SITE}/llms.txt`, type: 'text/plain' },
         { href: `${SITE}/agents.md`, type: 'text/markdown' },
@@ -30,8 +48,20 @@ const API_CATALOG = {
         { href: `${SITE}/sitemap.xml`, type: 'application/xml' },
       ],
       describedby: [
-        { href: `${SITE}/.well-known/academy.json`, type: 'application/json' },
-        { href: `${SITE}/.well-known/agent.json`, type: 'application/json' },
+        { href: `${SITE}/.well-known/academy-sources.json`, type: 'application/json' },
+      ],
+    },
+    {
+      anchor: `${SITE}/.well-known/academy-sources.json`,
+      'service-doc': [
+        { href: `${SITE}/llms.txt`, type: 'text/plain' },
+        { href: `${SITE}/curriculum`, type: 'text/html' },
+      ],
+    },
+    {
+      anchor: `${SITE}/api/waitlist`,
+      'service-doc': [
+        { href: `${SITE}/agents.md`, type: 'text/markdown' },
       ],
     },
   ],

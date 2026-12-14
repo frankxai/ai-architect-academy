@@ -97,13 +97,17 @@ const headers = {
   'X-Content-Type-Options': 'nosniff',
   'Cache-Control': 'public, max-age=300',
   Allow: 'GET, HEAD, OPTIONS',
-  Link: `<${SITE}/.well-known/api-catalog>; rel="api-catalog", <${SITE}/llms.txt>; rel="service-doc"; type="text/plain", <${SITE}/sitemap.xml>; rel="service-meta"; type="application/xml"`,
+  Link: `<${SITE}/.well-known/api-catalog>; rel="api-catalog", <${SITE}/api/v1/catalog>; rel="item"; type="application/json", <${SITE}/llms.txt>; rel="service-doc"; type="text/plain", <${SITE}/sitemap.xml>; rel="service-meta"; type="application/xml"`,
 }
 
 const catalog = {
   linkset: [
     {
-      anchor: `${SITE}/`,
+      anchor: `${SITE}/.well-known/api-catalog`,
+      item: [
+        { href: `${SITE}/api/v1/catalog`, type: 'application/json' },
+        { href: `${SITE}/.well-known/mcp.json`, type: 'application/json' },
+      ],
       'service-doc': [
         { href: `${SITE}/llms.txt`, type: 'text/plain' },
         { href: `${SITE}/agents.md`, type: 'text/markdown' },
@@ -111,8 +115,14 @@ const catalog = {
       'service-meta': [
         { href: `${SITE}/sitemap.xml`, type: 'application/xml' },
       ],
+    },
+    {
+      anchor: `${SITE}/api/v1/catalog`,
+      'service-doc': [
+        { href: `${SITE}/llms.txt`, type: 'text/plain' },
+      ],
       describedby: [
-        { href: `${SITE}/.well-known/agent.json`, type: 'application/json' },
+        { href: `${SITE}/.well-known/mcp.json`, type: 'application/json' },
       ],
     },
   ],
@@ -276,21 +286,51 @@ export interface WebMcpTool {
   execute: (input: unknown, opts?: { signal: AbortSignal }) => Promise<unknown>
 }
 
-export function attachPageTools(tools: readonly WebMcpTool[]): () => void {
+export function attachPageTools(tools: readonly WebMcpTool[]): {
+  ready: Promise<boolean>
+  stop: () => void
+} {
   const doc = document as Document & { modelContext?: { registerTool?: Function } }
   const nav = navigator as Navigator & { modelContext?: { registerTool?: Function } }
   const modelContext = doc.modelContext ?? nav.modelContext
+  const controller = new AbortController()
+  const stop = () => controller.abort()
 
   if (!modelContext?.registerTool) {
-    return () => {}
+    return { ready: Promise.resolve(false), stop }
   }
 
-  const controller = new AbortController()
-  for (const tool of tools) {
-    modelContext.registerTool(tool, { signal: controller.signal })
+  const seen = new Set<string>()
+  const pending: Promise<unknown>[] = []
+  try {
+    for (const tool of tools) {
+      if (!/^[A-Za-z0-9_.-]{1,128}$/.test(tool.name) || seen.has(tool.name)) {
+        throw new Error(`Invalid or duplicate WebMCP tool "${tool.name}".`)
+      }
+      seen.add(tool.name)
+    }
+    for (const tool of tools) {
+      pending.push(
+        Promise.resolve(modelContext.registerTool(tool, { signal: controller.signal })),
+      )
+    }
+  } catch (err) {
+    // Roll back any registrations already started before a synchronous failure.
+    stop()
+    void Promise.allSettled(pending)
+    throw err
   }
 
-  return () => controller.abort()
+  const ready = Promise.all(pending).then(
+    () => !controller.signal.aborted,
+    () => {
+      // Roll back sibling registrations if an asynchronous registration rejects.
+      stop()
+      return false
+    },
+  )
+
+  return { ready, stop }
 }
 ```
 
@@ -301,34 +341,60 @@ A common client-side bug is returning live React store references from `agent.st
 Solve this with a headless `@ui-sdk` `createAgent` bridge that separates **state snapshots**, **serialized actions**, and **deeply frozen reads**:
 
 ```typescript
-// agent-bridge.ts (headless @ui-sdk createAgent pattern)
-export function deepFreeze<T>(value: T): Readonly<T> {
-  if (value === null || typeof value !== 'object') return value
-  Object.freeze(value)
-  for (const prop of Object.values(value as Record<string, unknown>)) {
-    if (prop !== null && typeof prop === 'object' && !Object.isFrozen(prop)) {
-      deepFreeze(prop)
+// agent-bridge.ts (headless @ui-sdk createAgent pattern for JSON-serializable UI state)
+export type JsonPrimitive = string | number | boolean | null
+export type JsonValue =
+  | JsonPrimitive
+  | readonly JsonValue[]
+  | { readonly [key: string]: JsonValue }
+
+function normalizeForSnapshot<T>(value: T): T {
+  const raw = structuredClone(value)
+  const visit = (node: unknown): unknown => {
+    if (node === null || typeof node !== 'object') return node
+    if (ArrayBuffer.isView(node)) {
+      // Typed arrays with elements throw on Object.freeze(); project byte views to frozen number[].
+      const bytes = new Uint8Array(node.buffer, node.byteOffset, node.byteLength)
+      return Object.freeze(Array.from(bytes))
     }
+    if (node instanceof ArrayBuffer) {
+      return Object.freeze(Array.from(new Uint8Array(node)))
+    }
+    if (Array.isArray(node)) {
+      return Object.freeze(node.map(visit))
+    }
+    const out: Record<string, unknown> = {}
+    for (const [k, v] of Object.entries(node as Record<string, unknown>)) {
+      out[k] = visit(v)
+    }
+    return Object.freeze(out)
   }
-  return value
+  return visit(raw) as T
 }
 
-export interface AgentBridgeConfig<TState, TAction extends { type: string }> {
+export function deepFreeze<T>(value: T): Readonly<T> {
+  return normalizeForSnapshot(value)
+}
+
+export interface AgentBridgeConfig<
+  TState extends Record<string, unknown>,
+  TAction extends { type: string },
+> {
   getState: () => TState
   dispatch: (action: TAction) => Promise<void> | void
   allowedActions: ReadonlySet<TAction['type']>
 }
 
-export function createAgent<TState, TAction extends { type: string }>(
-  config: AgentBridgeConfig<TState, TAction>,
-) {
+export function createAgent<
+  TState extends Record<string, unknown>,
+  TAction extends { type: string },
+>(config: AgentBridgeConfig<TState, TAction>) {
   let busy = false
 
   return {
-    /** Always returns a detached, deeply frozen snapshot; live state cannot leak. */
+    /** Always returns a detached, deeply frozen snapshot; typed-array views normalize safely. */
     snapshot(): Readonly<TState> {
-      const cloned = structuredClone(config.getState())
-      return deepFreeze(cloned)
+      return deepFreeze(config.getState())
     },
 
     /** Serializes state transitions and rejects unallowlisted actions fail-closed. */
@@ -342,7 +408,7 @@ export function createAgent<TState, TAction extends { type: string }>(
       busy = true
       try {
         await config.dispatch(structuredClone(action))
-        return deepFreeze(structuredClone(config.getState()))
+        return deepFreeze(config.getState())
       } finally {
         busy = false
       }
