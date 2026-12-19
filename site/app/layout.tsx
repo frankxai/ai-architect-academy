@@ -76,6 +76,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
       <body>
+        {/* Agent-facing discovery links, rendered from ax/site.json. */}
+        <link rel="alternate" type="text/plain" href="https://aiarchitectacademy.com/llms.txt" title="llms.txt" />
+        <link rel="ai-catalog" href="https://aiarchitectacademy.com/.well-known/ai-catalog.json" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
