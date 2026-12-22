@@ -47,6 +47,7 @@ test('forwardWaitlistFallback relays validated entry cleanly and handles timeout
 
   assert.equal(okRes.status, 200)
   assert.equal(okRes.body.position, 42)
+  assert.equal(okRes.body.count, null)
   assert.equal(okRes.body.foundingSeatsLeft, null)
   assert.equal(okRes.body.forwarded, true)
   assert.match(capturedBody ?? '', /ada@example\.com/)
@@ -60,6 +61,16 @@ test('forwardWaitlistFallback relays validated entry cleanly and handles timeout
     },
   )
   assert.equal(html200.status, 502)
+
+  const emptyAck = await forwardWaitlistFallback(
+    'ai-architect-academy',
+    { email: 'ada@example.com', consent: true },
+    {
+      endpoint: 'https://www.frankx.ai/api/waitlist',
+      fetchImpl: async () => Response.json({}),
+    },
+  )
+  assert.equal(emptyAck.status, 502, 'a 200 that acknowledges nothing is not a sign-up')
 
   const falseAck = await forwardWaitlistFallback(
     'ai-architect-academy',
