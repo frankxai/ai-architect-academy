@@ -1,4 +1,4 @@
-// vendored from starlight/packages/demand-capture@49e0bf0861ca on 2026-12-22, with local changes:
+// vendored from starlight/packages/demand-capture@c412c895a03d on 2026-12-22, with local changes:
 //   - saveSignal reports whether it created the record, so the welcome email goes out once
 
 import type { DemandSignal } from './types'
@@ -54,11 +54,33 @@ const key = (productId: string, suffix: string) => `waitlist:${productId}:${suff
 type KvReply = { result?: unknown; error?: unknown }
 
 /**
+ * Provider error text can quote the request, and the request carries an address and answers. So no
+ * provider text reaches an error message or a log line: only a status and a short code of a known shape.
+ */
+const redisCode = (text: unknown) => /^[A-Z]{2,20}(?=\s|$)/.exec(String(text))?.[0] ?? 'unnamed error'
+
+async function resendErrorName(res: Response): Promise<string> {
+  try {
+    const name = ((await res.json()) as { name?: unknown } | null)?.name
+    return typeof name === 'string' && /^[a-z][a-z_]{1,59}$/.test(name) ? name : 'unnamed error'
+  } catch {
+    return 'unnamed error'
+  }
+}
+
+/** The kind of a failed request, such as "TypeError ECONNRESET", never its message. */
+function failureKind(err: unknown): string {
+  if (!(err instanceof Error)) return 'unknown failure'
+  const code = (err.cause as { code?: unknown } | undefined)?.code
+  return typeof code === 'string' && /^[A-Z][A-Z0-9_]{1,40}$/.test(code) ? `${err.name} ${code}` : err.name
+}
+
+/**
  * Upstash answers `{ result }` on success and `{ error }` on failure. The error usually arrives
  * with a 4xx, but the body is checked even on HTTP 200: reading an error envelope as a success is
  * how a failed write reports a position that was never stored. A reply carrying neither field is
  * refused too, because `undefined` would otherwise read as "key not found". Messages name the
- * command only, never its arguments, which carry email addresses.
+ * command and the Redis error code only, because Redis can quote the arguments in its error text.
  */
 async function kv(command: unknown[]): Promise<unknown> {
   const config = kvConfig()
@@ -77,7 +99,7 @@ async function kv(command: unknown[]): Promise<unknown> {
   } catch {
     reply = null
   }
-  if (reply && reply.error != null) throw new Error(`KV ${res.status} on ${name}: ${String(reply.error).slice(0, 200)}`)
+  if (reply && reply.error != null) throw new Error(`KV ${res.status} on ${name}: ${redisCode(reply.error)}`)
   if (!res.ok) throw new Error(`KV ${res.status} on ${name}`)
   if (!reply || !('result' in reply)) throw new Error(`KV ${res.status} on ${name}: reply carried no result`)
   return reply.result
@@ -158,11 +180,11 @@ export async function addToAudience(email: string, name: string | undefined, pro
       }),
     })
     if (!res.ok) {
-      console.error(`demand-capture: audience sync ${res.status} for ${productId}: ${await res.text()}`)
+      console.error(`demand-capture: audience sync ${res.status} for ${productId}: ${await resendErrorName(res)}`)
     }
   } catch (err) {
     // The signal is already in KV. Nothing reconciles this later, so the failure must be visible
     // in the logs or it is lost.
-    console.error(`demand-capture: audience sync failed for ${productId}`, err)
+    console.error(`demand-capture: audience sync failed for ${productId}: ${failureKind(err)}`)
   }
 }

@@ -1,5 +1,4 @@
-// vendored from starlight/packages/demand-capture@49e0bf0861ca on 2026-12-22, with local changes:
-//   - below publicCountThreshold the raw count and the founding seats are withheld too
+// vendored from starlight/packages/demand-capture@c412c895a03d on 2026-12-22, with local changes:
 //   - one welcome email per new join
 //   - explicit .ts imports, because the tests run without a bundler
 

@@ -1,4 +1,4 @@
-// from starlight/packages/demand-capture/test/store.test.mjs@49e0bf0861ca, adapted on 2026-12-22
+// from starlight/packages/demand-capture/test/store.test.mjs@c412c895a03d, paths adapted on 2026-12-22
 //
 // Store and handler tests. Plain node:test, no dependencies, Node 24 type stripping.
 //
@@ -13,6 +13,7 @@ import { registerHooks } from 'node:module'
 import { after, afterEach, beforeEach, describe, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
+import { format } from 'node:util'
 
 // handler.ts imports './store' without an extension, as the bundlers that consume it expect.
 // Node's resolver does not add one, so extensionless relative imports resolve to .ts here.
@@ -214,13 +215,13 @@ describe('Redis error envelopes fail the call', () => {
     fake.respond = (cmd) => (cmd[0] === 'hset' ? new Response(JSON.stringify({ error: 'ERR something failed' }), { status: 200 }) : null)
     const signal = { productId: 'p', email: 'secret@example.com', source: '/', position: 1, createdAt: 'x', consent: true }
     await assert.rejects(store.saveSignal(signal), (err) => {
-      assert.match(err.message, /^KV 200 on HSET: ERR something failed$/)
+      assert.match(err.message, /^KV 200 on HSET: ERR$/)
       assert.doesNotMatch(err.message, /secret@example\.com/)
       return true
     })
   })
 
-  test('HTTP 400 with { error } throws with the Redis message', async () => {
+  test('HTTP 400 with { error } throws with the Redis error code', async () => {
     fake.respond = () => new Response(JSON.stringify({ error: 'WRONGTYPE Operation against a key holding the wrong kind of value' }), { status: 400 })
     await assert.rejects(store.getCount('p'), /KV 400 on GET: WRONGTYPE/)
   })
@@ -386,6 +387,72 @@ describe('a known address updates in place', () => {
     const existing = { productId: 'p', email: 'a@example.com', role: 'Engineer', pain: 'x', source: '/audit', position: 3, createdAt: '2026-01-01T00:00:00.000Z', consent: true }
     const merged = handler.mergeSignal(existing, { priceBand: '300-999', role: undefined }, 3, '2026-02-01T00:00:00.000Z')
     assert.deepEqual(merged, { ...existing, name: undefined, urgency: undefined, alternative: undefined, priceBand: '300-999', updatedAt: '2026-02-01T00:00:00.000Z' })
+  })
+})
+
+describe('personal data stays out of errors and logs', () => {
+  const EMAIL = 'secret.person@example.com'
+  const PAIN = 'my private reason'
+  const realError = console.error
+  let lines
+  beforeEach(() => {
+    lines = []
+    // Render as the platform's log does: inspect() prints an Error with its stack, cause and own fields.
+    console.error = (...args) => lines.push(format(...args))
+    setEnv({ KV_REST_API_URL: 'https://kv.example', KV_REST_API_TOKEN: 'test-token', RESEND_API_KEY: 'resend-secret', RESEND_AUDIENCE_ID: 'aud' })
+  })
+  afterEach(() => {
+    console.error = realError
+    globalThis.fetch = realFetch
+  })
+  const clean = (text) => {
+    for (const secret of [EMAIL, 'secret.person', PAIN, 'resend-secret', 'test-token']) assert.ok(!text.includes(secret), `"${secret}" leaked in: ${text}`)
+  }
+  const withResend = (respond) => {
+    installFakeUpstash({ jitterMs: 0 })
+    const kvFetch = globalThis.fetch
+    globalThis.fetch = async (input, init) => (String(input).startsWith('https://api.resend.com/') ? respond() : kvFetch(input, init))
+  }
+  const join = () => handler.handleJoin(product('p'), { email: EMAIL, consent: true, pain: PAIN }, joinRequest())
+
+  test('a Resend error is logged as status and error name, never its message', async () => {
+    withResend(() => Response.json({ statusCode: 422, name: 'validation_error', message: `Invalid \`to\` field: ${EMAIL}` }, { status: 422 }))
+    assert.equal((await join()).status, 200, 'the stored sign-up still succeeds')
+    assert.deepEqual(lines, ['demand-capture: audience sync 422 for p: validation_error'])
+  })
+
+  test('a Resend reply that is not JSON, or puts the address in the name, is not repeated', async () => {
+    for (const reply of [() => new Response(`<p>${EMAIL}</p>`, { status: 500 }), () => Response.json({ name: EMAIL }, { status: 400 })]) withResend(reply), await join()
+    assert.equal(lines.length, 2)
+    for (const line of lines) assert.match(line, /unnamed error$/)
+    clean(lines.join('\n'))
+  })
+
+  test('a network failure is logged by kind, not by message', async () => {
+    withResend(() => {
+      throw new TypeError(`request for ${EMAIL} failed`, { cause: Object.assign(new Error(EMAIL), { code: 'ECONNRESET' }) })
+    })
+    await join()
+    assert.deepEqual(lines, ['demand-capture: audience sync failed for p: TypeError ECONNRESET'])
+  })
+
+  test('a Redis error that quotes its arguments reaches a route log as its code only', async () => {
+    for (const status of [200, 400]) {
+      const fake = installFakeUpstash({ jitterMs: 0 })
+      fake.respond = (cmd) => (cmd[0] === 'hset' ? Response.json({ error: `ERR unknown command, with args beginning with: '${EMAIL}' '${cmd[3]}'` }, { status }) : null)
+      await assert.rejects(join(), (err) => {
+        console.error('[waitlist] join failed', err) // what every route does with it
+        assert.equal(err.message, `KV ${status} on HSET: ERR`)
+        return true
+      })
+    }
+    assert.equal(lines.length, 2)
+    clean(lines.join('\n'))
+  })
+
+  test('Redis text with no code of the usual shape is dropped whole', async () => {
+    installFakeUpstash({ jitterMs: 0 }).respond = () => Response.json({ error: EMAIL }, { status: 400 })
+    await assert.rejects(store.getCount('p'), /^Error: KV 400 on GET: unnamed error$/)
   })
 })
 
