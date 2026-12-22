@@ -9,10 +9,17 @@ const mockProduct: ProductConfig = {
   waitlist: { enabled: true, publicCountThreshold: 100, foundingCohort: 50 }
 }
 
-test('publicState withholds publicCount if below threshold', () => {
+// Seats only show once the count does, so the seat arithmetic needs a threshold below the cohort.
+const openProduct: ProductConfig = {
+  ...mockProduct,
+  waitlist: { enabled: true, publicCountThreshold: 10, foundingCohort: 50 }
+}
+
+test('publicState withholds the count, the raw count and the seats if below threshold', () => {
   const state = publicState(mockProduct, 99)
   assert.equal(state.publicCount, null)
-  assert.equal(state.count, 99)
+  assert.equal(state.count, null)
+  assert.equal(state.foundingSeatsLeft, null)
 })
 
 test('publicState exposes publicCount if at threshold', () => {
@@ -26,16 +33,16 @@ test('publicState exposes publicCount if above threshold', () => {
 })
 
 test('publicState calculates foundingSeatsLeft correctly when below cohort limit', () => {
-  const state = publicState(mockProduct, 30)
+  const state = publicState(openProduct, 30)
   assert.equal(state.foundingSeatsLeft, 20)
 })
 
 test('publicState calculates foundingSeatsLeft correctly when at cohort limit', () => {
-  const state = publicState(mockProduct, 50)
+  const state = publicState(openProduct, 50)
   assert.equal(state.foundingSeatsLeft, 0)
 })
 
 test('publicState calculates foundingSeatsLeft correctly when above cohort limit', () => {
-  const state = publicState(mockProduct, 70)
+  const state = publicState(openProduct, 70)
   assert.equal(state.foundingSeatsLeft, 0)
 })

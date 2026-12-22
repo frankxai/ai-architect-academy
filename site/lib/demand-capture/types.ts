@@ -1,3 +1,5 @@
+// vendored from starlight/packages/demand-capture@c412c895a03d on 2026-12-22 — do not edit, run tools/sync-demand-capture.mjs
+
 export type Stage = 'concept' | 'building' | 'gated' | 'live'
 
 export type PriceBand =
@@ -32,16 +34,20 @@ export interface DemandSignal {
   utm?: Record<string, string>
   position: number
   createdAt: string
+  /** Set when a known address updates its answers. createdAt stays the first join. */
+  updatedAt?: string
   consent: true
 }
 
 export interface WaitlistState {
   productId: string
-  count: number
+  /** The same rule as publicCount: null below the threshold, because this object reaches the browser. */
+  count: number | null
   position?: number
   /** Withheld below the product's publicCountThreshold. Never estimate it. */
   publicCount: number | null
   foundingCohort: number
+  /** Null below the threshold: cohort minus seats left would give the count away. */
   foundingSeatsLeft: number | null
   stage: Stage
 }

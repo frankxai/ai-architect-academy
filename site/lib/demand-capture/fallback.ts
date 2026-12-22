@@ -95,7 +95,11 @@ export async function forwardWaitlistFallback(
     })
     const parsed = await upstream.json().catch(() => null)
     const parsedObj = parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : null
-    if (!upstream.ok || !parsedObj || parsedObj.success === false || parsedObj.ok === false) {
+    // Success is only reported on a stated acknowledgement: a position, or an explicit success flag.
+    // Any other 200 may come from something that stored nothing.
+    const position = typeof parsedObj?.position === 'number' ? parsedObj.position : undefined
+    const acknowledged = position !== undefined || parsedObj?.success === true || parsedObj?.ok === true
+    if (!upstream.ok || !parsedObj || parsedObj.success === false || parsedObj.ok === false || !acknowledged) {
       const msg =
         parsedObj && typeof parsedObj.error === 'string' && parsedObj.error.trim()
           ? parsedObj.error
@@ -106,12 +110,11 @@ export async function forwardWaitlistFallback(
       }
     }
 
-    const position = typeof parsedObj.position === 'number' ? parsedObj.position : undefined
     return {
       status: 200,
       body: {
         productId,
-        count: typeof position === 'number' ? position : null,
+        count: null,
         position,
         publicCount: null,
         foundingCohort: null,

@@ -100,38 +100,37 @@ test('handleJoin sends exactly one welcome email per email address', async () =>
   process.env.RESEND_API_KEY = 'test-key'
   delete process.env.RESEND_AUDIENCE_ID
 
-  // Minimal KV over fetch: enough for hget/hset/incr/get.
-  const positions = new Map<string, string>()
+  // Minimal KV over fetch: the atomic claim, hget, hset (1 for a new field, 0 for an update) and get.
+  const fields = new Map<string, string>()
   let count = 0
-  let countKey = ''
   const originalFetch = globalThis.fetch
   const emails: unknown[] = []
+  let failNextSignalWrite = false
   globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
     const target = String(url)
     if (target === 'https://api.resend.com/emails') {
       emails.push(JSON.parse(String(init?.body)))
       return new Response('{"id":"ok"}', { status: 200 })
     }
-    const command = JSON.parse(String(init?.body))
-    const [op, k, ...rest] = command
-    if (op === 'hget') return Response.json({ result: positions.get(`${k}:${rest[0]}`) ?? null })
-    if (op === 'hset') return Response.json({ result: 'OK' })
-    if (op === 'incr') {
-      countKey = k
-      count += 1
-      return Response.json({ result: count })
+    const [op, ...args] = JSON.parse(String(init?.body))
+    if (op === 'eval') {
+      const field = `${args[2]}:${args[4]}`
+      if (!fields.has(field)) fields.set(field, String(++count))
+      return Response.json({ result: Number(fields.get(field)) })
     }
-    if (op === 'get') return Response.json({ result: k === countKey ? String(count) : null })
-    return Response.json({ result: null })
-  }) as typeof fetch
-  // position persistence for hget needs the hset value; track it:
-  const realFetch = globalThis.fetch
-  globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
-    const target = String(url)
-    if (target === 'https://api.resend.com/emails') return realFetch(url, init)
-    const command = JSON.parse(String(init?.body))
-    if (command[0] === 'hset') positions.set(`${command[1]}:${command[2]}`, String(command[3]))
-    return realFetch(url, init)
+    if (op === 'hget') return Response.json({ result: fields.get(`${args[0]}:${args[1]}`) ?? null })
+    if (op === 'hset') {
+      if (failNextSignalWrite) {
+        failNextSignalWrite = false
+        return Response.json({ error: 'OOM command not allowed' })
+      }
+      const field = `${args[0]}:${args[1]}`
+      const created = !fields.has(field)
+      fields.set(field, String(args[2]))
+      return Response.json({ result: created ? 1 : 0 })
+    }
+    if (op === 'get') return Response.json({ result: String(count) })
+    return Response.json({ error: `unknown command ${op}` }, { status: 400 })
   }) as typeof fetch
 
   try {
@@ -153,6 +152,22 @@ test('handleJoin sends exactly one welcome email per email address', async () =>
     assert.equal(emails.length, 1) // exactly one welcome email
     const sent = emails[0] as { to: string }
     assert.equal(sent.to, 'once@example.com')
+
+    await handleJoin(product, { ...body, role: 'Engineer' }, req())
+    assert.equal(emails.length, 1) // the answers post sends nothing
+
+    // Two first joins at once, for one new address, still send one email.
+    const racing = { ...body, email: 'race@example.com' }
+    await Promise.all([handleJoin(product, racing, req()), handleJoin(product, racing, req())])
+    assert.equal(emails.length, 2)
+
+    // A join whose record was not stored sends nothing; the retry is the first join and sends one.
+    const retried = { ...body, email: 'retry@example.com' }
+    failNextSignalWrite = true
+    await assert.rejects(handleJoin(product, retried, req()), /KV 200 on HSET/)
+    assert.equal(emails.length, 2)
+    await handleJoin(product, retried, req())
+    assert.equal(emails.length, 3)
   } finally {
     globalThis.fetch = originalFetch
     Object.assign(process.env, saved)
