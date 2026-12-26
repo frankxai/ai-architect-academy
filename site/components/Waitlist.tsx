@@ -42,7 +42,7 @@ export async function Waitlist({
       }
       initialState={initialState}
       source={source}
-      copy={copy}
+      copy={{ doneText: 'After the confirmation, the next email comes when Cohort 1 is scheduled.', ...copy }}
     />
   )
 }

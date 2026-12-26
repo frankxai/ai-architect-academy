@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { DecisionPipelineDiagram } from '@/components/DecisionPipelineDiagram'
+import { AppliedLessonsPointer } from '@/components/PathwayRole'
+import { PATHWAY_ROLE } from '@/lib/pathway-role'
 import {
   artifacts,
   competencyShipProduction as competency,
@@ -11,7 +13,7 @@ import {
 import modules from '@/data/modules.json'
 
 export const metadata: Metadata = {
-  title: 'The path: production agent systems',
+  title: 'The AI architecture pathway: production agent systems',
   description: project.brief,
   alternates: { canonical: '/path' },
 }
@@ -24,14 +26,14 @@ const stageSlug = (id: string) => id.replace(/^stage:/, '')
 export default function PathPage() {
   return (
     <article className="pb-20 pt-16 sm:pt-24">
-      <p className="eyebrow">The flagship path</p>
-      <h1 className="mt-5 max-w-4xl text-[clamp(2.1rem,5.5vw,3.8rem)] leading-[1.04]">{project.title}.</h1>
+      <p className="eyebrow">Advanced professional pathway: production agent systems</p>
+      <h1 className="mt-5 max-w-4xl text-[clamp(2.1rem,5.5vw,3.8rem)] leading-[1.04]">Architect and ship a production AI agent system</h1>
       <p className="measure mt-7 text-xl leading-relaxed" style={{ color: 'var(--ink-2)' }}>
         {project.brief}
       </p>
       <p className="measure mt-4" style={{ color: 'var(--ink-2)' }}>
-        {project.stages.length} stages. Each ends in an artifact a stranger can open and an eval that can be re-run.
-        The order is the order production forces the decisions on you.
+        {PATHWAY_ROLE} Its {project.stages.length} stages follow the order in which a production system needs the
+        decisions, and each ends in an artifact and an eval that another person can re-run. <AppliedLessonsPointer />
       </p>
 
       <div className="mt-10">
@@ -70,7 +72,7 @@ export default function PathPage() {
       </ol>
 
       <section className="rule mt-16 pt-10" aria-labelledby="grant">
-        <p className="eyebrow">What the path grants, and what it does not</p>
+        <p className="eyebrow">The competency at the end, and its limits</p>
         <h2 id="grant" className="mt-3 max-w-3xl text-3xl leading-tight">
           {competency.title}
         </h2>

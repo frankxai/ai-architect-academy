@@ -93,10 +93,10 @@ export function CurriculumVisualExplorer() {
         <div className="studio-toolbar">
           <div>
             <p className="eyebrow" style={{ color: '#8b90a0' }}>
-              Visual architecture &amp; curriculum inventory explorer
+              Diagrams
             </p>
             <h2 id="visual-explorer-heading" className="mt-1 text-2xl text-[#f2f1ec]">
-              Switch between {spell(curriculumRoadmaps.length)} section inventories and {spell(patterns.length)} reference blueprints
+              Maps of {spell(curriculumRoadmaps.length)} sections and {spell(patterns.length)} reference architectures
             </h2>
           </div>
 

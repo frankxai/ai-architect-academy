@@ -3,7 +3,10 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import {
+  MAX_MONTHLY_REQUESTS,
+  MIN_MONTHLY_REQUESTS,
   estimateArchitecturePlan,
+  parseMonthlyRequests,
   type ArchitectureWorkload,
   type ComplianceBoundary,
   type LatencyTier,
@@ -45,6 +48,9 @@ export function ArchitectureReadinessEstimator() {
   const [latencyTier, setLatencyTier] = useState<LatencyTier>('interactive-under-2s')
   const [compliance, setCompliance] = useState<ComplianceBoundary>('strict-human-gate')
   const [monthlyRequests, setMonthlyRequests] = useState<number>(5000)
+  // The field keeps what was typed; the estimate uses the last valid number.
+  const [requestsText, setRequestsText] = useState('5000')
+  const requestsInvalid = parseMonthlyRequests(requestsText) === null
 
   const estimate = useMemo(
     () =>
@@ -75,7 +81,7 @@ export function ArchitectureReadinessEstimator() {
     >
       <p className="eyebrow">Architecture readiness check · runs in this tab</p>
       <h2 id="adr-estimator-title" className="mt-3 text-3xl">
-        Scope your system boundary before writing prompts.
+        Scope your system boundary before writing prompts
       </h2>
       <p className="measure mt-3 text-base" style={{ color: 'var(--ink-2)' }}>
         Draft an inspectable Architecture Decision Record and rough token envelope
@@ -138,15 +144,26 @@ export function ArchitectureReadinessEstimator() {
             <input
               id="adr-requests"
               type="number"
-              min={100}
-              max={10000000}
-              step={500}
-              value={monthlyRequests}
-              onChange={(e) =>
-                setMonthlyRequests(Math.max(100, Number.parseInt(e.target.value || '1000', 10)))
-              }
+              min={MIN_MONTHLY_REQUESTS}
+              max={MAX_MONTHLY_REQUESTS}
+              step={100}
+              value={requestsText}
+              onChange={(e) => {
+                setRequestsText(e.target.value)
+                const next = parseMonthlyRequests(e.target.value)
+                if (next !== null) setMonthlyRequests(next)
+              }}
+              onBlur={() => setRequestsText(String(monthlyRequests))}
+              aria-invalid={requestsInvalid}
+              aria-describedby={requestsInvalid ? 'adr-requests-hint' : undefined}
               className="mt-1.5 w-full rounded-lg border px-3 py-2 text-sm font-mono"
             />
+            {requestsInvalid && (
+              <p id="adr-requests-hint" className="mt-1.5 text-sm" style={{ color: 'var(--ink-2)' }}>
+                Enter a whole number from {MIN_MONTHLY_REQUESTS.toLocaleString('en-US')} to{' '}
+                {MAX_MONTHLY_REQUESTS.toLocaleString('en-US')}.
+              </p>
+            )}
           </div>
         </div>
 
