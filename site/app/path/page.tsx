@@ -26,8 +26,8 @@ const stageSlug = (id: string) => id.replace(/^stage:/, '')
 export default function PathPage() {
   return (
     <article className="pb-20 pt-16 sm:pt-24">
-      <p className="eyebrow">Advanced professional pathway</p>
-      <h1 className="mt-5 max-w-4xl text-[clamp(2.1rem,5.5vw,3.8rem)] leading-[1.04]">{project.title}</h1>
+      <p className="eyebrow">Advanced professional pathway: production agent systems</p>
+      <h1 className="mt-5 max-w-4xl text-[clamp(2.1rem,5.5vw,3.8rem)] leading-[1.04]">Architect and ship a production AI agent system</h1>
       <p className="measure mt-7 text-xl leading-relaxed" style={{ color: 'var(--ink-2)' }}>
         {project.brief}
       </p>

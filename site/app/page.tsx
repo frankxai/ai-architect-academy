@@ -93,9 +93,10 @@ export default function Home() {
               Become the architect who designs and answers for your <em>organisation’s AI systems</em>
             </h1>
             <p className="measure mt-6 text-lg leading-relaxed sm:text-xl" style={{ color: 'var(--ink-2)' }}>
-              You take one AI agent system through {stageCount} stages: brief, architecture decision, tool permissions,
-              evaluation, threat model, cost model, deployment, a simulated incident and a portfolio record. Each stage
-              ends in a document or test that you keep, checked against published criteria.
+              You decide what an AI system may do, how it is tested, what it costs, how it can be attacked and how it
+              is rolled back. You practise on one agent system in {stageCount} stages with published criteria. Its
+              decision record, permissions, tests, threat model and cost model are your starting point for the next
+              system in your organisation.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/path" className="btn btn-primary">
@@ -106,8 +107,18 @@ export default function Home() {
               </Link>
             </div>
             <p className="measure mt-6 text-base" style={{ color: 'var(--ink-2)' }}>
-              <AppliedLessonsPointer /> The live cohort here is not scheduled and has no price. The answers on the
-              waitlist help to set both.
+              If you lead a team of architects,{' '}
+              <a className="link" href="mailto:frank@frankx.ai?subject=AI%20Architect%20Academy%20for%20a%20team">
+                write to Frank Riemer
+              </a>{' '}
+              and describe the systems your team is responsible for. For the practice around several systems, use the{' '}
+              <a className="link" href="https://github.com/frankxai/ai-coe">
+                AI CoE operating model
+              </a>
+              .
+            </p>
+            <p className="measure mt-3 text-base" style={{ color: 'var(--ink-2)' }}>
+              <AppliedLessonsPointer />
             </p>
           </div>
           <div className="lg:pt-4">
@@ -240,12 +251,12 @@ export default function Home() {
         </div>
 
         <p className="measure mt-8 text-base" style={{ color: 'var(--ink-2)' }}>
-          Running an AI practice rather than one system? The{' '}
+          The{' '}
           <a className="link" href="https://github.com/frankxai/ai-coe">
             AI CoE operating model
           </a>{' '}
-          governs the organisation around the team: intake, review, trust tiers, and the weekly review that decides
-          which skills stay in use. Source for the team:{' '}
+          covers the organisation around several systems: intake, review, trust tiers, and the weekly review that
+          decides which skills stay in use. Source for the team:{' '}
           <a className="link" href="https://github.com/frankxai/ai-architect">
             github.com/frankxai/ai-architect
           </a>
@@ -318,9 +329,9 @@ export default function Home() {
               Join the waitlist for the first cohort
             </h2>
             <p className="mt-5" style={{ color: 'rgba(236,233,225,0.7)' }}>
-              One email to join. Three optional questions after, and they set the price and the order of the course.
-              One email when Cohort 1 is scheduled. Two emails from this list, and nothing from any other list unless
-              you join it.
+              You join with an email address. Three optional questions follow, and the answers help to set the price
+              and the order of the course. You get two emails: one that confirms your place and one when Cohort 1 is
+              scheduled.
             </p>
             <p className="eyebrow mt-8" style={{ color: 'rgba(236,233,225,0.5)' }}>
               The founding fifty get
@@ -335,8 +346,8 @@ export default function Home() {
             </p>
             <p className="mt-3" style={{ color: 'rgba(236,233,225,0.7)' }}>
               One project, {modulesData.modules.length} modules, each ending in an artifact and an eval that can be
-              re-run. The module briefs are public; the artifacts you build stay cohort-only until they are public-safe.
-              Read any brief before you hand over an email:
+              re-run. What you build belongs to you. In the cohort, threat models and incident reports are shared only
+              inside the group. Read any brief before you give an email address:
             </p>
             <ol className="syllabus-proof mt-3">
               {modulesData.modules.map((m) => (

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { estimateArchitecturePlan } from './readiness-estimator.ts'
+import { estimateArchitecturePlan, parseMonthlyRequests } from './readiness-estimator.ts'
 
 test('estimateArchitecturePlan produces grounded ADR Markdown, tradeoffs, assumptions, and studio transitions', () => {
   const swarm = estimateArchitecturePlan({
@@ -32,4 +32,12 @@ test('estimateArchitecturePlan clamps invalid or negative request counts safely'
   })
   assert.equal(clamped.monthlyRequests, 1000)
   assert.equal(clamped.estimatedTokenEnvelope.monthlyTokens, 1000 * 4200)
+})
+
+test('typing 20000 digit by digit ends at 20000, and unfinished or out-of-range text is never corrected', () => {
+  const typed = [...'20000'].map((_, i, all) => parseMonthlyRequests(all.slice(0, i + 1).join('')))
+  assert.deepEqual(typed, [null, null, 200, 2000, 20000])
+  assert.equal(parseMonthlyRequests('250'), 250)
+  assert.equal(parseMonthlyRequests('10000000'), 10_000_000)
+  for (const text of ['', '99', '10000001', '1e5', '100.5', '-500']) assert.equal(parseMonthlyRequests(text), null, text)
 })

@@ -45,14 +45,14 @@ export default function StartPage() {
           <div id="human-capture" className="night mt-8 scroll-mt-24 rounded-2xl p-6 sm:p-8" aria-labelledby="human-capture-title">
             <p className="eyebrow" style={{ color: 'rgba(236,233,225,0.5)' }}>Cohort access</p>
             <h3 id="human-capture-title" className="mt-3 text-2xl leading-snug">Register interest in Cohort 1</h3>
-            <p className="mt-4" style={{ color: 'rgba(236,233,225,0.7)' }}>The course is not scheduled and it has no price yet. The people on this list decide both. One email when Cohort 1 is scheduled, and nothing else from this list.</p>
+            <p className="mt-4" style={{ color: 'rgba(236,233,225,0.7)' }}>The course is not scheduled and it has no price yet. The answers on this list help to set both. You get one email that confirms your place and one when Cohort 1 is scheduled.</p>
             <div className="mt-6"><Waitlist
               source="/start#human"
               foundingBenefit=""
               copy={{
                 join: 'Join the list',
-                quiet: 'One email when Cohort 1 is scheduled. Nothing else.',
-                doneText: 'You will hear from the academy when Cohort 1 is scheduled, and not before.',
+                quiet: 'Two emails: a confirmation and the date of Cohort 1.',
+                doneText: 'After the confirmation, the next email comes when Cohort 1 is scheduled.',
               }}
             /></div>
           </div>
@@ -73,15 +73,15 @@ export default function StartPage() {
           <div id="agent-capture" className="night mt-8 scroll-mt-24 rounded-2xl p-6 sm:p-8" aria-labelledby="agent-capture-title">
             <p className="eyebrow" style={{ color: 'rgba(236,233,225,0.5)' }}>The reviewed service</p>
             <h3 id="agent-capture-title" className="mt-3 text-2xl leading-snug">Register interest in the reviewed service</h3>
-            <p className="mt-4" style={{ color: 'rgba(236,233,225,0.7)' }}>The local team and public skills stay free under their existing licenses. Register interest in the reviewed service and licensed resources, and get one email when they open. A delegated agent needs an active human sponsor, so register the person, not the agent.</p>
+            <p className="mt-4" style={{ color: 'rgba(236,233,225,0.7)' }}>The local team and public skills stay free under their existing licenses. Register interest in the reviewed service and licensed resources. You get one email that confirms it and one when they open. A delegated agent needs an active human sponsor, so register the person, not the agent.</p>
             <div className="mt-6"><Waitlist
               source="/start#agent"
               foundingBenefit=""
               copy={{
                 join: 'Keep me posted',
-                quiet: 'One email when the reviewed service opens. Nothing else.',
+                quiet: 'Two emails: a confirmation and the opening of the reviewed service.',
                 intro: 'Three optional questions. They decide what gets built first, and what it costs.',
-                doneText: 'You will hear from the academy when the reviewed service opens, and not before.',
+                doneText: 'After the confirmation, the next email comes when the reviewed service opens.',
               }}
             /></div>
           </div>

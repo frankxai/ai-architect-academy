@@ -190,7 +190,7 @@ export function AgenticWebChecklist({
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <ol className="stages" aria-label="Six Agentic Web pillars">
           {PILLAR_CHECKS.map((item) => {
             const isChecked = Boolean(checked[item.id])
@@ -199,7 +199,7 @@ export function AgenticWebChecklist({
               <li
                 key={item.id}
                 style={{
-                  gridTemplateColumns: 'auto 1fr auto',
+                  gridTemplateColumns: 'auto minmax(0, 1fr) auto',
                   background: isSelected ? 'var(--paper-2)' : 'transparent',
                   paddingInline: '0.75rem',
                   borderRadius: '0.375rem',
@@ -221,7 +221,7 @@ export function AgenticWebChecklist({
                 <button
                   type="button"
                   onClick={() => setSelectedId(item.id)}
-                  className="text-left"
+                  className="min-w-0 text-left [overflow-wrap:anywhere]"
                   aria-pressed={isSelected}
                 >
                   <span className="block font-medium" style={{ color: 'var(--ink)' }}>
@@ -241,7 +241,7 @@ export function AgenticWebChecklist({
         </ol>
 
         <aside
-          className="night rounded-2xl p-6"
+          className="night min-w-0 rounded-2xl p-6 [overflow-wrap:anywhere]"
           aria-label="Selected pillar provenance link"
           aria-live="polite"
         >

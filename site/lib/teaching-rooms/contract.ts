@@ -1,4 +1,5 @@
 import { publicAcademyStages } from '../academy-graph/experience.ts'
+import { projectProductionAgentSystems } from '../academy-graph/production-agent-systems.ts'
 
 /** Rooms are views of AcademyGraph, never a competing curriculum or grant path. */
 export const rooms = publicAcademyStages().filter(stage => stage.artifact).map(stage => ({
@@ -7,6 +8,10 @@ export const rooms = publicAcademyStages().filter(stage => stage.artifact).map(s
   teacher: `${stage.title} tutor`,
   availability: 'local-practice' as const,
 }))
+/** Stages whose artifact is not public-safe get no room; the page names them so the numbering has a reason. */
+export const stagesWithoutRoom = projectProductionAgentSystems.stages
+  .filter(stage => !rooms.some(room => room.id === stage.id))
+  .map(({ id, ordinal, title }) => ({ id, ordinal, title }))
 export type Room = typeof rooms[number]
 export type Draft = { roomId: string; answers: Record<string, string> }
 export const MAX_ANSWER = 6000

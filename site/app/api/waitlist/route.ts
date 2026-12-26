@@ -1,11 +1,12 @@
 import { handleJoin, handleState } from '@/lib/demand-capture/handler'
 import { forwardWaitlistFallback } from '@/lib/demand-capture/fallback'
+import { readJsonObject } from '@/lib/demand-capture/body'
 import { PRODUCT_ID, product } from '@/components/Waitlist'
 
 export const dynamic = 'force-dynamic'
 
 export async function POST(req: Request) {
-  const body = (await req.json().catch(() => ({}))) as Record<string, unknown>
+  const body = await readJsonObject(req)
   if (body.productId !== PRODUCT_ID) return Response.json({ error: 'Unknown product' }, { status: 404 })
   try {
     const { status, body: out } = await handleJoin(product(), body, req)

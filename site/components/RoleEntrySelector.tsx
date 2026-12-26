@@ -113,7 +113,7 @@ export function RoleEntrySelector() {
               }}
             >
               <span className="mono text-xs" style={{ color: 'var(--ink-3)' }}>
-                {track.entryMode === 'agent' ? 'Sponsored agent' : 'Human operator'}
+                {track.entryMode === 'agent' ? 'Agent' : 'Person'}
               </span>
               <span className="mt-1 block text-sm font-semibold leading-snug" style={{ color: 'var(--ink)' }}>
                 {track.label}
@@ -136,7 +136,7 @@ export function RoleEntrySelector() {
             <p className="eyebrow">
               {activeTrack.label} · Stage {stageCode} ({activeTrack.stageTitle})
             </p>
-            <h3 className="mt-1.5 text-xl sm:text-2xl">Day-one decision</h3>
+            <h3 className="mt-1.5 text-xl sm:text-2xl">The decision you answer for</h3>
           </div>
           <span className="mono text-xs" style={{ color: 'var(--cobalt-ink)' }}>
             {activeTrack.artifactId} · {activeTrack.receiptSchema}
@@ -148,7 +148,7 @@ export function RoleEntrySelector() {
         </p>
         <p className="mt-2 text-sm" style={{ color: 'var(--ink-2)' }}>
           <strong className="font-semibold" style={{ color: 'var(--ink)' }}>
-            Graph stage question:
+            Question of this stage:
           </strong>{' '}
           {activeTrack.stageDecision}
         </p>
