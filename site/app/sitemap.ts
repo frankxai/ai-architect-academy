@@ -2,6 +2,8 @@ import type { MetadataRoute } from 'next'
 import { projectProductionAgentSystems as project } from '@/lib/academy-graph'
 import studio from '@/data/studio-catalog.json'
 
+export const dynamic = 'force-static'
+
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://aiarchitectacademy.com'
 
 export default function sitemap(): MetadataRoute.Sitemap {
