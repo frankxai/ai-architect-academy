@@ -6,9 +6,8 @@ import type { DemandSignal } from './types'
  * store.ts). Non-fatal by design: a Resend outage must never cost the
  * already-stored signal, and the address is never logged.
  *
- * Copy rules (same doctrine as the site, AGENTS.md): no price, no date, no
- * seat count, no countdown while the product is UNGATED. Founding framing
- * and the public syllabus link are allowed — they are true today.
+ * Keep commercial terms on the course page. The email confirms signup,
+ * links the public syllabus and gives no start date or countdown.
  *
  * Env (Frank's gate — Vercel settings):
  *   RESEND_FROM      verified Resend sender, e.g. "AI Architect Academy <crew@…>"
@@ -43,10 +42,7 @@ export function buildWelcomeEmail(signal: DemandSignal): WelcomeEmailPayload {
     'You’re on the AI Architect Academy waitlist. Thanks for joining.',
     '',
     'What happens next:',
-    '- The curriculum is shaped by what the founding list asks for. If you answered the',
-    '  two-step questions, your answers already count toward module order.',
-    '- Cohort 1 gets first access. There is no date yet — the cohort is scheduled when',
-    '  the founding list fills, and you’ll hear it from this address first.',
+    '- Dates are not set. We’ll email you when the course is scheduled.',
     '- The syllabus is public, no signup needed to read it:',
     `  ${SITE_URL}`,
     '',
@@ -66,8 +62,7 @@ export function buildWelcomeEmail(signal: DemandSignal): WelcomeEmailPayload {
 <p style="margin:0 0 16px;font-size:16px;">You’re on the <strong>AI Architect Academy</strong> waitlist. Thanks for joining.</p>
 <p style="margin:0 0 8px;font-size:16px;"><strong>What happens next:</strong></p>
 <ul style="margin:0 0 16px;padding-left:20px;font-size:16px;">
-<li>The curriculum is shaped by what the founding list asks for. If you answered the two-step questions, your answers already count toward module order.</li>
-<li>Cohort 1 gets first access. There is no date yet — the cohort is scheduled when the founding list fills, and you’ll hear it from this address first.</li>
+<li>Dates are not set. We’ll email you when the course is scheduled.</li>
 <li>The syllabus is public, no signup needed to read it: <a href="${SITE_URL}" style="color:#14161c;">${SITE_URL}</a></li>
 </ul>
 <p style="margin:0 0 16px;font-size:16px;">One favor: reply to this email with the one thing you’d want Cohort 1 to cover. A human reads every reply.</p>

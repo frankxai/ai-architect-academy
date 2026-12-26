@@ -40,12 +40,12 @@ export type WaitlistCopy = {
 export const DEFAULT_COPY: WaitlistCopy = {
   join: 'Join the list',
   joining: 'Joining...',
-  quiet: 'One email when it opens. Nothing else.',
+  quiet: 'Joining the waitlist is free.',
   waiting: '{count} people waiting.',
   entered: 'You are in, at number {n}.',
   enteredNoPosition: 'You are in.',
   seats: '{n} founding places left. {benefit}',
-  intro: 'Three optional questions. They decide what gets built first, and what it costs.',
+  intro: 'These questions are optional. You can skip them and stay on the list.',
   roleLabel: 'You are',
   pricePrompt: PRICE_PROMPT,
   urgencyLabel: 'How soon',
@@ -56,7 +56,7 @@ export const DEFAULT_COPY: WaitlistCopy = {
   skip: 'Skip',
   done: 'Thank you. You are number {n}.',
   doneNoPosition: 'Thank you.',
-  doneText: 'You will hear from us when {product} is ready, and not before.',
+  doneText: 'We’ll email you when the course dates are set.',
   consent: 'Email me about {product}. Your address and your answers stay with this list. Unsubscribe in any email.',
 }
 
