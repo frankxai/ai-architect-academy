@@ -2,15 +2,15 @@
   "schema": "https://agentready.org/spec/ai-catalog/v1",
   "name": "AI Architect Academy",
   "canonical": "https://aiarchitectacademy.com",
-  "description": "A cohort course for the engineer who was just handed the AI work, teaching which decision comes first and which one cannot be undone.",
-  "owner": "Starlight Intelligence Systems",
+  "description": "The advanced professional pathway in AI architecture, for people responsible for a whole AI system.",
+  "owner": "Starlight Intelligence",
   "resources": [
     {
       "type": "text/html",
       "rel": "homepage",
       "href": "https://aiarchitectacademy.com/",
       "title": "AI Architect Academy",
-      "description": "A cohort course for the engineer who was just handed the AI work, teaching which decision comes first and which one cannot be undone."
+      "description": "The advanced professional pathway in AI architecture, for people responsible for a whole AI system."
     },
     {
       "type": "text/plain",

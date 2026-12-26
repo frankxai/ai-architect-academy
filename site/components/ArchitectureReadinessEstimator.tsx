@@ -75,7 +75,7 @@ export function ArchitectureReadinessEstimator() {
     >
       <p className="eyebrow">Architecture readiness check · runs in this tab</p>
       <h2 id="adr-estimator-title" className="mt-3 text-3xl">
-        Scope your system boundary before writing prompts.
+        Scope your system boundary before writing prompts
       </h2>
       <p className="measure mt-3 text-base" style={{ color: 'var(--ink-2)' }}>
         Draft an inspectable Architecture Decision Record and rough token envelope

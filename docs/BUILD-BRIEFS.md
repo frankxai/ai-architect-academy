@@ -15,7 +15,8 @@ The system these briefs build, in one line per layer:
 
 Funnel: free plugin/skills/ADR (value with no form) → waitlist with three questions (price band,
 role, reason) → cohort when 100 → CoE kit for teams that finished the cohort. Starlight
-Intelligence Academy is a different brand; do not link between them.
+Intelligence Academy is a different brand; the site links to it only for applied lessons and first
+builds (Frank, 2026-12-26).
 
 Standing rules for every brief: read `AGENTS.md` and `CONTENT-CONTRACT.md` first; no number typed by
 hand; no price, date, seat count or countdown while `products.graph.json` says UNGATED; no employer,

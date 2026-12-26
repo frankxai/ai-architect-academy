@@ -4,10 +4,10 @@
     {
       "@type": "Organization",
       "@id": "https://aiarchitectacademy.com/#organization",
-      "name": "Starlight Intelligence Systems",
+      "name": "Starlight Intelligence",
       "alternateName": "AI Architect Academy",
       "url": "https://aiarchitectacademy.com",
-      "description": "A cohort course for the engineer who was just handed the AI work, teaching which decision comes first and which one cannot be undone.",
+      "description": "The advanced professional pathway in AI architecture, for people responsible for a whole AI system.",
       "founder": {
         "@type": "Person",
         "name": "Frank Riemer"
@@ -27,7 +27,7 @@
       "@id": "https://aiarchitectacademy.com/#website",
       "url": "https://aiarchitectacademy.com",
       "name": "AI Architect Academy",
-      "description": "A cohort course for the engineer who was just handed the AI work, teaching which decision comes first and which one cannot be undone.",
+      "description": "The advanced professional pathway in AI architecture, for people responsible for a whole AI system.",
       "inLanguage": "en",
       "publisher": {
         "@id": "https://aiarchitectacademy.com/#organization"
@@ -37,11 +37,11 @@
       "@type": "Product",
       "@id": "https://aiarchitectacademy.com/#product",
       "name": "AI Architect Academy",
-      "description": "AI Architect Academy is a six-week live cohort on the decisions that come before the code: which decision comes first, which one cannot be undone, and what getting it wrong costs. It is built in the open and opens with a waitlist rather than a checkout.",
+      "description": "AI Architect Academy is the advanced professional pathway in AI architecture, for people responsible for a whole AI system. The pathway and its material are public. A live cohort is planned and has a waitlist.",
       "applicationCategory": "education",
       "audience": {
         "@type": "Audience",
-        "audienceType": "Engineers handed an AI project who have read the API docs and still do not know the order of operations."
+        "audienceType": "Engineers and architects who have to decide the architecture of an AI system and defend it."
       },
       "brand": {
         "@id": "https://aiarchitectacademy.com/#organization"

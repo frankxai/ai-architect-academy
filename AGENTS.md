@@ -12,6 +12,11 @@ This repo is part of the FrankX / Starlight / Arcanea agent estate. Brand: **AI-
 
 ## What This Repo Is
 
+Role (Frank, 2026-12-26): the **advanced professional pathway** in AI architecture, for people
+responsible for a whole AI system. Applied lessons and first builds belong to Starlight Academy;
+each entry page says so in one sentence. Both are worded once in `site/lib/pathway-role.ts`; the JSON
+copies in `site/ax/site.json` and `site/public/.well-known/agent.json` are checked by a test.
+
 Two things, kept apart:
 
 1. **The open material** — patterns (`01-design-patterns/`), labs (`labs/`), learning paths,
@@ -23,7 +28,8 @@ Two things, kept apart:
 
 `redirect-bridge/` is the retired July 2026 redirect to Starlight Intelligence Academy. Frank
 ruled on 2026-09-11 that the Academy is its own brand; the bridge is deleted once the cutover is
-verified (`docs/BUILD-BRIEFS.md`, B1). Do not link to Starlight Intelligence Academy from here.
+verified (`docs/BUILD-BRIEFS.md`, B1). The two academies stay separate
+brands. Link to Starlight Academy only to send readers to applied lessons and first builds.
 
 ## Where each claim comes from
 
