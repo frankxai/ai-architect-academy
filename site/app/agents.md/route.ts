@@ -5,7 +5,7 @@ const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://aiarchitectacademy.com
 const AGENTS_MD = `# AI Architect Academy — Agent Surface Guide (AX)
 
 > Site: **AI Architect Academy** (\`${SITE}\`)
-> Scope: Open curriculum, worked Architecture Decision Records (ADRs), teaching rooms, and studio patterns for engineers building production AI systems. Waitlist-first: no checkout, price, or cohort date yet.
+> Scope: Open curriculum, worked Architecture Decision Records (ADRs), teaching rooms, and studio patterns for engineers building production AI systems. The [course prices](${SITE}/#agent-answer) are published. Dates are not set. This site accepts waitlist signups only.
 
 ## Canonical discovery endpoints
 

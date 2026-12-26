@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import academy from '@/ax/site.json'
 import { Inter, Playfair_Display } from 'next/font/google'
 import Link from 'next/link'
 import { VercelAnalytics } from '@/components/VercelAnalytics'
@@ -26,8 +27,7 @@ const academyJsonLd = {
       '@id': `${SITE}/#organization`,
       name: 'AI Architect Academy',
       url: SITE,
-      description:
-        'Judgement and sequence for engineers building AI systems, taught through architecture decisions and verified runs.',
+      description: academy.oneLiner,
       founder: { '@id': 'https://www.frankx.ai/#frank-riemer' },
       sameAs: ['https://github.com/frankxai/ai-architect-academy'],
     },
@@ -36,8 +36,7 @@ const academyJsonLd = {
       '@id': `${SITE}/#website`,
       url: SITE,
       name: 'AI Architect Academy',
-      description:
-        'Judgement and sequence for engineers building AI systems, taught through architecture decisions and verified runs.',
+      description: academy.oneLiner,
       publisher: { '@id': `${SITE}/#organization` },
       inLanguage: 'en',
     },
@@ -55,17 +54,15 @@ const academyJsonLd = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: {
-    default: 'AI Architect Academy — for the engineer who was just handed the AI work',
+    default: 'Learn to design AI systems for production | AI Architect Academy',
     template: '%s — AI Architect Academy',
   },
-  description:
-    'The docs teach the APIs. Nobody teaches which decision comes first, which one you cannot undo, and what getting it wrong costs. A cohort course built in the open. Waitlist, not checkout.',
+  description: academy.oneLiner,
   openGraph: {
     type: 'website',
     siteName: 'AI Architect Academy',
     title: 'AI Architect Academy',
-    description:
-      'For the engineer who was just handed the AI work. Judgement and sequence, taught by building. Waitlist open, no date yet.',
+    description: academy.oneLiner,
     url: SITE,
   },
   twitter: { card: 'summary_large_image' },
