@@ -1,3 +1,4 @@
+import academy from '@/ax/site.json'
 import curriculum from '@/data/curriculum.json'
 import studio from '@/data/studio-catalog.json'
 import { projectProductionAgentSystems as project } from '@/lib/academy-graph'
@@ -16,7 +17,7 @@ const sections = curriculum.sections.map((s) => `- ${s.label}: ${s.count} (${cur
 
 const body = `# AI Architect Academy
 
-> A cohort course for the engineer who was just handed the AI work: which architecture decision comes first, which one cannot be undone, and what getting it wrong costs. Built in the open. Waitlist, not checkout: no price and no date exist yet.
+> ${academy.answer.what} ${academy.pricing.note} ${academy.answer.limits.join(' ')}
 
 ## Read without signing up
 

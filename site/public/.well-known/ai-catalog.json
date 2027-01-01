@@ -2,7 +2,7 @@
   "schema": "https://agentready.org/spec/ai-catalog/v1",
   "name": "AI Architect Academy",
   "canonical": "https://aiarchitectacademy.com",
-  "description": "A cohort course for the engineer who was just handed the AI work, teaching which decision comes first and which one cannot be undone.",
+  "description": "A six-week live course for software engineers who already use a model API and want to design AI systems for production.",
   "owner": "Starlight Intelligence Systems",
   "resources": [
     {
@@ -10,7 +10,7 @@
       "rel": "homepage",
       "href": "https://aiarchitectacademy.com/",
       "title": "AI Architect Academy",
-      "description": "A cohort course for the engineer who was just handed the AI work, teaching which decision comes first and which one cannot be undone."
+      "description": "A six-week live course for software engineers who already use a model API and want to design AI systems for production."
     },
     {
       "type": "text/plain",

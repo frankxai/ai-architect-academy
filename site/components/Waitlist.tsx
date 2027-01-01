@@ -24,7 +24,7 @@ export async function Waitlist({
 }: {
   source?: string
   copy?: Partial<WaitlistCopy>
-  /** Overrides the default founding line; an empty string suppresses it. */
+  /** Only display founding benefits when the caller provides them. */
   foundingBenefit?: string
 } = {}) {
   let initialState: WaitlistState | undefined
@@ -37,9 +37,7 @@ export async function Waitlist({
     <WaitlistForm
       productId={PRODUCT_ID}
       productName="AI Architect Academy"
-      foundingBenefit={
-        foundingBenefit ?? 'The first fifty keep the launch price and are named in the materials.'
-      }
+      foundingBenefit={foundingBenefit}
       initialState={initialState}
       source={source}
       copy={copy}

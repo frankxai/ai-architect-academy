@@ -143,8 +143,7 @@ export default function AdrPage() {
 
       <section className="rule mt-16 pt-8">
         <p className="measure text-lg">
-          If this is obviously worth more to you than the docs, the waitlist is the place to say what you would pay
-          for the rest of the sequence.
+          Bring your own decision record to the live course for review.
         </p>
         <p className="mt-6">
           <Link href="/#waitlist" className="btn btn-primary">

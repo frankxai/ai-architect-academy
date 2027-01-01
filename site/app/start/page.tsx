@@ -42,14 +42,14 @@ export default function StartPage() {
           <div id="human-capture" className="night mt-8 scroll-mt-24 rounded-2xl p-6 sm:p-8" aria-labelledby="human-capture-title">
             <p className="eyebrow" style={{ color: 'rgba(236,233,225,0.5)' }}>Cohort access</p>
             <h3 id="human-capture-title" className="mt-3 text-2xl leading-snug">Register interest in Cohort 1.</h3>
-            <p className="mt-4" style={{ color: 'rgba(236,233,225,0.7)' }}>The course is not scheduled and it has no price yet. The people on this list decide both. One email when Cohort 1 is scheduled, and nothing else from this list.</p>
+            <p className="mt-4" style={{ color: 'rgba(236,233,225,0.7)' }}>Dates are not set. <Link className="underline" href="/#agent-answer">See course prices</Link> before you join the waitlist.</p>
             <div className="mt-6"><Waitlist
               source="/start#human"
               foundingBenefit=""
               copy={{
                 join: 'Join the list',
-                quiet: 'One email when Cohort 1 is scheduled. Nothing else.',
-                doneText: 'You will hear from the academy when Cohort 1 is scheduled, and not before.',
+                quiet: 'We’ll email you when dates are set.',
+                doneText: 'We’ll email you when dates are set.',
               }}
             /></div>
           </div>
@@ -77,7 +77,6 @@ export default function StartPage() {
               copy={{
                 join: 'Keep me posted',
                 quiet: 'One email when the reviewed service opens. Nothing else.',
-                intro: 'Three optional questions. They decide what gets built first, and what it costs.',
                 doneText: 'You will hear from the academy when the reviewed service opens, and not before.',
               }}
             /></div>

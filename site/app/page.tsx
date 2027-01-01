@@ -1,71 +1,40 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import academy from '@/ax/site.json'
 import curriculum from '@/data/curriculum.json'
 import modulesData from '@/data/modules.json'
 import { Waitlist } from '@/components/Waitlist'
 import { AxAnswerBlock } from '@/components/ax/AxAnswerBlock'
 import { HeroBlueprintPlate } from '@/components/HeroBlueprintPlate'
 import { ArchitectureLifecycleDiagram } from '@/components/ArchitectureLifecycleDiagram'
-import { competencyShipProduction as competency, projectProductionAgentSystems as project } from '@/lib/academy-graph'
+import { projectProductionAgentSystems as project } from '@/lib/academy-graph'
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
 }
 
-const claim = competency.claim.charAt(0).toLowerCase() + competency.claim.slice(1)
-
-const founding = [
-  'The launch price, whatever it is set at, held for you for as long as the course runs.',
-  'Named in the course materials.',
-  'A say in the order the stages are taught.',
-  'Every later revision of the material, without paying again.',
-]
-
-const faq = [
-  [
-    'Is there a price?',
-    'Not yet. The price band you answer on the waitlist is the evidence that sets it. Nothing here is discounted, because there is no price to discount from. The founding fifty keep whatever it becomes.',
-  ],
-  [
-    'When does Cohort 1 start?',
-    'No date. It is scheduled when there are enough people to run it well, and you get one email when that happens. There is no countdown and there will not be one.',
-  ],
-  [
-    'What would it actually be?',
-    'The working intention: live sessions on the stages of the path, applied to a system you bring, with your decision records read and reviewed between sessions, in a group small enough that every record gets read. Length, hours and size are not fixed. The waitlist answers set them.',
-  ],
-  [
-    'What do I get today?',
-    'The ADR template and a worked decision record, free, on this site. And the open repository, which is the material the cohort is built from.',
-  ],
-  [
-    'Who is this not for?',
-    'People who want a model tutorial. The docs already do that well. This is for the person who has to decide, and be accountable for the decision, before they feel ready.',
-  ],
-]
-
 // Stage names and output paths are the plugin's own contract (frankxai/ai-architect README, "What /architect writes").
 const stages = [
-  ['frame', '00-frame.md', 'The outcome, the non-goals, and the observation that would kill the project'],
-  ['discover', '01-discovery.md', 'What is known, and what is marked unknown instead of assumed'],
-  ['flow', '02-user-flows.md', 'Every path through the system, and where a person steps in'],
-  ['decide', 'SYSTEM.md · adr/', 'The decisions that are expensive to undo, each marked MADE or OPEN with its evidence'],
-  ['cost', '04-roi.md', 'The return model, and the prices it assumes'],
-  ['secure', '05-trust-boundary.md', 'What the model and its tools are allowed to reach'],
-  ['prove', '06-evals/', 'The eval cases and the grading rubric'],
-  ['operate', '07-runbook.md', 'The workflow, the SOP, and the runbook'],
-  ['verify', 'receipts/', 'An independent verifier re-checks each evidence pointer in a fresh context'],
+  ['frame', '00-frame.md', 'When to stop the project'],
+  ['discover', '01-discovery.md', 'Known facts and open questions'],
+  ['flow', '02-user-flows.md', 'Where people step in'],
+  ['decide', 'SYSTEM.md · adr/', 'Decisions and supporting evidence'],
+  ['cost', '04-roi.md', 'Costs and expected return'],
+  ['secure', '05-trust-boundary.md', 'Model and tool permissions'],
+  ['prove', '06-evals/', 'Test cases and scoring rules'],
+  ['operate', '07-runbook.md', 'Operating procedures'],
+  ['verify', 'receipts/', 'Independent checks of the evidence'],
 ]
 
 const installs: { who: string; what: string; commands: string[] }[] = [
   {
     who: 'Claude Code',
-    what: 'The full team, as /architect',
+    what: 'Run /architect',
     commands: ['/plugin marketplace add frankxai/ai-architect', '/plugin install ai-architect@frankx'],
   },
   {
     who: 'Codex, Cursor, Gemini CLI',
-    what: "The team's skills, for other harnesses",
+    what: 'Install the team’s skills',
     commands: ['npx skills add frankxai/ai-architect'],
   },
   {
@@ -75,36 +44,25 @@ const installs: { who: string; what: string; commands: string[] }[] = [
   },
 ]
 
-const patterns = curriculum.sections.find((s) => s.id === 'patterns')
-const labs = curriculum.sections.find((s) => s.id === 'labs')
-const total = curriculum.sections.reduce((n, s) => n + s.count, 0)
-
 export default function Home() {
   return (
-    <>
-      <section className="pb-20 pt-16 sm:pt-24" aria-labelledby="hero">
+    <div className="[&_.eyebrow]:normal-case!">
+      <section className="pb-20 pt-10 sm:pt-16" aria-labelledby="hero">
         <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
           <div>
-            <p className="eyebrow">A cohort course, built in the open</p>
+            <p className="eyebrow">For the engineer who was just handed the AI work</p>
             <h1 id="hero" className="mt-5 max-w-4xl text-[clamp(2.4rem,6vw,4.35rem)] leading-[1.02]">
-              For the engineer who was just handed the <em>AI work.</em>
+              Learn to design AI systems for <em>production</em>
             </h1>
-            <p className="measure mt-8 text-xl leading-relaxed" style={{ color: 'var(--ink-2)' }}>
-              The docs teach the APIs. Nobody teaches which decision comes first, which one you cannot undo, and
-              what getting it wrong costs. That is the course.
-            </p>
-            <p className="measure mt-4 text-lg" style={{ color: 'var(--ink-2)' }}>
-              One path, {project.stages.length} stages, and one competency granted only against evidence: {claim}
-            </p>
-            <p className="measure mt-4 text-lg" style={{ color: 'var(--ink-2)' }}>
-              It is not scheduled and it has no price. The people on the waitlist decide both.
-            </p>
-            <div className="mt-10 flex flex-wrap gap-3">
-              <Link href="/rooms" className="btn btn-primary">
-                Enter the practice studio
+            <div className="measure mt-6 text-base sm:text-lg [&_p:first-of-type]:text-lg sm:[&_p:first-of-type]:text-xl [&_p+p]:mt-4" style={{ color: 'var(--ink-2)' }}>
+              <AxAnswerBlock jsonLd={false} />
+            </div>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href="#waitlist" className="btn btn-primary">
+                Join the cohort waitlist
               </Link>
-              <Link href="/adr" className="btn btn-quiet">
-                Read the free ADR first
+              <Link href="/adr#worked" className="btn btn-quiet">
+                Read a sample architecture decision
               </Link>
             </div>
           </div>
@@ -114,43 +72,42 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Plain-language facts for agents, rendered from ax/site.json. */}
-      <section className="rule py-12" aria-label="Plain-language summary">
-        <div className="text-[1rem] leading-7 [&_h2]:mb-3 [&_h2]:text-2xl">
-          <AxAnswerBlock jsonLd={false} />
+      <section className="rule py-16" aria-labelledby="outcome">
+        <div className="grid gap-10 md:grid-cols-[1fr_1.4fr]">
+          <h2 id="outcome" className="text-3xl leading-tight">
+            What you can design and deploy
+          </h2>
+          <p className="measure" style={{ color: 'var(--ink-2)' }}>
+            You design and deploy an agent with limits on which tools it can use and how much it can spend.
+            In review, you show how your tests catch regressions and how your monitoring detects a simulated incident.
+          </p>
         </div>
       </section>
-      <section className="rule py-16" aria-labelledby="today">
+
+      <section className="rule py-16" aria-labelledby="gift">
         <div className="grid gap-10 md:grid-cols-[1fr_1.4fr]">
           <div>
-            <p className="eyebrow">What exists today</p>
-            <h2 id="today" className="mt-3 text-3xl leading-tight">
-              The material is public. The cohort is what is not.
+            <p className="eyebrow">Sample architecture decision</p>
+            <h2 id="gift" className="mt-3 text-3xl leading-tight">
+              Retrieval before fine-tuning
             </h2>
           </div>
           <div>
             <p className="measure" style={{ color: 'var(--ink-2)' }}>
-              Everything the course is built from is in an open repository you can read now: {patterns?.count}{' '}
-              design patterns, {labs?.count} hands-on labs, and {total - (patterns?.count ?? 0) - (labs?.count ?? 0)}{' '}
-              further modules, paths and governance documents. The counts are of the items listed on this site, read
-              from the repository on {curriculum.measuredAt}, not typed in.
+              In this example, the support docs change weekly. A fine-tuned model would soon be out of date,
+              so the assistant looks up the latest passages and cites them in its answer. If it finds no
+              close match, it directs the user to a person.
             </p>
             <p className="measure mt-4" style={{ color: 'var(--ink-2)' }}>
-              The repository is the reference. The cohort is the part a document cannot do: your system, your
-              constraints, and your decision records read by someone who will tell you which one you will regret
-              before you ship it.
+              The team will revisit that choice if the assistant’s error rate stays above the rate for
+              human-written replies for two weeks in a row.
             </p>
-            <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
-              {curriculum.sections.slice(0, 4).map((s) => (
-                <div key={s.id}>
-                  <dt className="eyebrow">{s.label}</dt>
-                  <dd className="display mt-1 text-3xl">{s.count}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="mt-8">
-              <Link href="/curriculum" className="link">
-                See every item, with a link to the source
+            <p className="mt-6 flex flex-wrap gap-3">
+              <Link href="/adr" className="btn btn-quiet">
+                Read the record and get the template
+              </Link>
+              <Link href="/worked-run" className="btn btn-quiet">
+                Inspect a sample team run
               </Link>
             </p>
           </div>
@@ -158,13 +115,12 @@ export default function Home() {
       </section>
 
       <section className="rule py-16" aria-labelledby="shape">
-        <p className="eyebrow">The shape of the cohort</p>
+        <p className="eyebrow">The learning path</p>
         <h2 id="shape" className="mt-3 max-w-3xl text-3xl leading-tight">
-          The decisions, in the order production forces them on you.
+          From brief to deployment in {project.stages.length} stages
         </h2>
         <p className="measure mt-5" style={{ color: 'var(--ink-2)' }}>
-          Every stage has a free lesson, an exercise, a rubric, and an eval that can fail. The cohort is where a person
-          reads what you produced.
+          Each stage includes a free lesson, an exercise, a rubric and a test you can run again.
         </p>
         <ol className="mt-10 grid gap-px overflow-hidden rounded-lg border" style={{ borderColor: 'var(--rule)', background: 'var(--rule)' }}>
           {project.stages.map((stage) => (
@@ -183,29 +139,59 @@ export default function Home() {
         </ol>
         <p className="mt-8">
           <Link href="/path" className="btn btn-quiet">
-            Walk the whole path
+            Explore the learning path
           </Link>
         </p>
+      </section>
+
+      <section className="rule py-16" aria-labelledby="today">
+        <div className="grid gap-10 md:grid-cols-[1fr_1.4fr]">
+          <div>
+            <p className="eyebrow">Free resources</p>
+            <h2 id="today" className="mt-3 text-3xl leading-tight">
+              Labs and design patterns you can use today
+            </h2>
+          </div>
+          <div>
+            <p className="measure" style={{ color: 'var(--ink-2)' }}>
+              Start with a <Link href="/curriculum#sec-labs" className="link">hands-on lab</Link> or
+              compare <Link href="/curriculum#sec-patterns" className="link">design patterns</Link>.
+              You can use both without signing up.
+            </p>
+            <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
+              {curriculum.sections.slice(0, 4).map((s) => (
+                <div key={s.id}>
+                  <dt className="eyebrow">{s.label}</dt>
+                  <dd className="display mt-1 text-3xl">{s.count}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-8 flex flex-wrap gap-6">
+              <Link href="/curriculum" className="link">Browse the curriculum</Link>
+              <Link href="/rooms" className="link">Enter the practice studio</Link>
+            </p>
+          </div>
+        </div>
       </section>
 
       <section id="team" className="rule py-16" aria-labelledby="team-title">
         <div className="grid gap-10 md:grid-cols-[1fr_1.4fr]">
           <div>
-            <p className="eyebrow">Free today, in your own repository</p>
+            <p className="eyebrow">Free plugin</p>
             <h2 id="team-title" className="mt-3 text-3xl leading-tight">
-              An architecture team you can run today.
+              Run the architecture team in your repository
             </h2>
           </div>
           <div className="measure space-y-4" style={{ color: 'var(--ink-2)' }}>
             <p>
-              The AI Architect plugin runs architecture work as gated stages inside the coding agent you already use, on
-              your own model keys. Each stage writes its evidence into <code className="mono">docs/architecture/</code>{' '}
-              in your repository. A red gate stops the run. No account, no hosted service, Apache-2.0.
+              The <a className="link" href="https://github.com/frankxai/ai-architect">AI Architect plugin</a>{' '}
+              uses your model keys and writes its records to <code className="mono">docs/architecture/</code>.
+              It stops when a check fails and leaves your application code alone.
             </p>
             <p>
-              It never writes your application code, and it stops at the gates a person owns: publishing, spending,
-              credentials, anything destructive. The plugin produces the records. The cohort is where a person reads
-              yours and tells you which one you will regret.
+              You control publishing, spending, credentials and destructive actions.
+              For team reviews, see the{' '}
+              <a className="link" href="https://github.com/frankxai/ai-coe">AI CoE operating model</a>.
             </p>
           </div>
         </div>
@@ -237,105 +223,62 @@ export default function Home() {
             </div>
           ))}
         </div>
-
-        <p className="measure mt-8 text-base" style={{ color: 'var(--ink-2)' }}>
-          Running an AI practice rather than one system? The{' '}
-          <a className="link" href="https://github.com/frankxai/ai-coe">
-            AI CoE operating model
-          </a>{' '}
-          governs the organisation around the team: intake, review, trust tiers, and the weekly review that decides
-          which skills stay in use. Source for the team:{' '}
-          <a className="link" href="https://github.com/frankxai/ai-architect">
-            github.com/frankxai/ai-architect
-          </a>
-          .
-        </p>
-        <p className="mt-8">
-          <Link href="#waitlist" className="btn btn-primary">
-            Join the cohort waitlist
-          </Link>
-        </p>
-      </section>
-
-      <section className="rule py-16" aria-labelledby="gift">
-        <div className="grid gap-10 md:grid-cols-[1fr_1.4fr]">
-          <div>
-            <p className="eyebrow">Before you give an address</p>
-            <h2 id="gift" className="mt-3 text-3xl leading-tight">
-              One decision, worked all the way through.
-            </h2>
-          </div>
-          <div>
-            <p className="measure" style={{ color: 'var(--ink-2)' }}>
-              The unit of the course is the architecture decision record: the context, the choice, the options you
-              rejected and why, and what it costs when it turns out to be wrong. The template and one complete worked
-              record are on this site, free, with no form in front of them. If they are not obviously worth more than
-              the docs, do not join the list.
-            </p>
-            <p className="mt-6 flex flex-wrap gap-3">
-              <Link href="/adr" className="btn btn-quiet">
-                Read the worked ADR
-              </Link>
-              <Link href="/worked-run" className="btn btn-quiet">
-                See a full team run, red gates included
-              </Link>
-            </p>
-          </div>
-        </div>
       </section>
 
       <section className="rule py-16" aria-labelledby="who">
         <div className="grid gap-10 md:grid-cols-[1fr_1.4fr]">
           <div>
-            <p className="eyebrow">Who is teaching</p>
+            <p className="eyebrow">Your project</p>
             <h2 id="who" className="mt-3 text-3xl leading-tight">
-              Frank Riemer
+              What the live course adds
             </h2>
           </div>
           <div className="measure space-y-4" style={{ color: 'var(--ink-2)' }}>
             <p>
-              I am an AI architect. I have designed AI systems for large organisations and I teach the way I was taught
-              best: by pairing, inside the codebase, with a question before an answer. The open repository already
-              works this way if you open it in a coding agent.
+              Bring your own system to the live sessions. You work through design decisions with Frank Riemer
+              and get feedback on your decision records between sessions.
             </p>
             <p>
-              This academy is independent work. It is not affiliated with, endorsed by, or sponsored by any employer,
-              vendor, or client, and nothing here describes any organisation I have worked for. Every example is a
-              composite written for teaching.
+              Each module ends with work you can keep and a test you can rerun. Your work stays
+              within the cohort until it’s safe to share.
             </p>
           </div>
         </div>
       </section>
 
+      <section className="rule py-16" aria-labelledby="faq">
+        <h2 id="faq" className="text-3xl leading-tight">
+          Course price, dates and fit
+        </h2>
+        <p className="mt-4">
+          <a className="link" href="#agent-answer">See the founding and standard prices</a>
+        </p>
+        <dl className="mt-8 grid gap-8 md:grid-cols-2">
+          {academy.faq.map(({ q, a }) => (
+            <div key={q}>
+              <dt className="text-lg" style={{ fontWeight: 600 }}>{q}</dt>
+              <dd className="mt-2" style={{ color: 'var(--ink-2)' }}>{a}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
       <section id="waitlist" className="night -mx-6 rounded-none px-6 py-16 sm:-mx-8 sm:rounded-2xl sm:px-12" aria-labelledby="waitlist-title">
         <div className="grid gap-10 md:grid-cols-[1fr_1.2fr]">
           <div>
-            <p className="eyebrow" style={{ color: 'rgba(236,233,225,0.5)' }}>
-              Waitlist, not checkout
-            </p>
-            <h2 id="waitlist-title" className="mt-3 text-3xl leading-tight">
-              Decide what this becomes.
+            <h2 id="waitlist-title" className="text-3xl leading-tight">
+              Join the cohort waitlist
             </h2>
             <p className="mt-5" style={{ color: 'rgba(236,233,225,0.7)' }}>
-              One email to join. Three optional questions after, and they set the price and the order of the course.
-              One email when Cohort 1 is scheduled. Two emails from this list, and nothing from any other list unless
-              you join it.
+              {academy.answer.limits[1]}
             </p>
-            <p className="eyebrow mt-8" style={{ color: 'rgba(236,233,225,0.5)' }}>
-              The founding fifty get
-            </p>
-            <ul className="mt-3 space-y-1.5" style={{ color: 'rgba(236,233,225,0.85)' }}>
-              {founding.map((f) => (
-                <li key={f}>{f}</li>
-              ))}
-            </ul>
-            <p className="eyebrow mt-8" style={{ color: 'rgba(236,233,225,0.5)' }}>
-              The syllabus is already public
-            </p>
-            <p className="mt-3" style={{ color: 'rgba(236,233,225,0.7)' }}>
-              One project, {modulesData.modules.length} modules, each ending in an artifact and an eval that can be
-              re-run. The module briefs are public; the artifacts you build stay cohort-only until they are public-safe.
-              Read any brief before you hand over an email:
+          </div>
+          <div className="self-center md:row-span-2">
+            <Waitlist />
+          </div>
+          <div>
+            <p className="eyebrow" style={{ color: 'rgba(236,233,225,0.7)' }}>
+              Read the {modulesData.modules.length} module briefs
             </p>
             <ol className="syllabus-proof mt-3">
               {modulesData.modules.map((m) => (
@@ -352,29 +295,8 @@ export default function Home() {
               ))}
             </ol>
           </div>
-          <div className="self-center">
-            <Waitlist />
-          </div>
         </div>
       </section>
-
-      <section className="py-16" aria-labelledby="faq">
-        <h2 id="faq" className="text-3xl leading-tight">
-          Straight answers
-        </h2>
-        <dl className="mt-8 grid gap-8 md:grid-cols-2">
-          {faq.map(([q, a]) => (
-            <div key={q}>
-              <dt className="text-lg" style={{ fontWeight: 600 }}>
-                {q}
-              </dt>
-              <dd className="mt-2" style={{ color: 'var(--ink-2)' }}>
-                {a}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-    </>
+    </div>
   )
 }

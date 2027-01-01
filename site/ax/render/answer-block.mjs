@@ -63,6 +63,16 @@ export const AX_JSONLD = ${JSON.stringify(jsonld)}
  */
 export function answerBlock(m) {
   const rows = pricingFacts(m)
+  // The Academy hero carries the course summary and published terms together.
+  // The page supplies the actions and the fit questions beside the waitlist.
+  if (m.id === 'aiarchitectacademy' && m.status === 'waitlist' && m.pricing.model === 'quote') {
+    const html = `<section id="agent-answer" aria-labelledby="agent-answer-title">
+  <h2 id="agent-answer-title" class="sr-only">Plain-language summary</h2>
+  <p>${escapeHtml(m.answer.what)}</p>
+  <p>${escapeHtml(m.pricing.note)} ${escapeHtml(m.answer.limits[0])}</p>
+</section>`
+    return { html, text: stripTags(html), rows }
+  }
   const startSteps = (m.answer.start || []).map((s) => `<li>${escapeHtml(s)}</li>`).join('')
   const limitList = (m.answer.limits || []).map((l) => `<li>${escapeHtml(l)}</li>`).join('')
   const reqList = (m.answer.requirements || []).map((r) => `<li>${escapeHtml(r)}</li>`).join('')

@@ -13,8 +13,7 @@ const baseSignal = (over: Partial<DemandSignal> = {}): DemandSignal => ({
   ...over,
 })
 
-// Welcome copy must obey the same doctrine as the site (AGENTS.md): no price,
-// date, seat count or countdown while UNGATED. "Cohort 1" is a name, not a count.
+// The welcome email confirms signup without quoting terms or promising a date.
 const FORBIDDEN = [
   /[€$]/,
   /\b(seats?|spots?|spots? left|price|pricing|discount|deal|offer|deadline|countdown|limited|only \d+)\b/i,
@@ -23,10 +22,11 @@ const FORBIDDEN = [
   /\b20\d{2}\b/,
 ]
 
-test('welcome copy is honest: no price, date, seat count or countdown', async () => {
+test('welcome copy confirms dates are unset and omits commercial terms and countdowns', async () => {
   const { buildWelcomeEmail } = await import('./welcome-email.ts')
   const payload = buildWelcomeEmail(baseSignal())
   const everything = `${payload.subject}\n${payload.text}\n${payload.html}`
+  for (const part of [payload.text, payload.html]) assert.match(part, /Dates are not set\./)
   for (const re of FORBIDDEN) assert.ok(!re.test(everything), `welcome email violates doctrine: ${re}`)
 })
 
