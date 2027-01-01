@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePracticeDrafts } from './PracticeDraftProvider'
-import { rooms, roomById, checkDraft, exportDraft, parseDraft, MAX_ANSWER, MAX_FILE } from '@/lib/teaching-rooms/contract'
+import { rooms, stagesWithoutRoom, roomById, checkDraft, exportDraft, parseDraft, MAX_ANSWER, MAX_FILE } from '@/lib/teaching-rooms/contract'
 
 export function TeachingRoom() {
   const { drafts, setDrafts, selectedRoom, setSelectedRoom: setRoomId } = usePracticeDrafts()
@@ -52,6 +52,9 @@ export function TeachingRoom() {
         <nav aria-label="Practice rooms">{rooms.map(item => <button key={item.id} type="button" aria-current={item.id === roomId ? 'page' : undefined} onClick={() => choose(item.id)}>
           <span className="room-number">{String(item.ordinal).padStart(2, '0')}</span><span>{item.title}<small>{drafts[item.id] && Object.values(drafts[item.id].answers).some(Boolean) ? 'Draft in this tab' : 'Open challenge'}</small></span><span aria-hidden="true">↗</span>
         </button>)}</nav>
+        {stagesWithoutRoom.length > 0 && <p className="room-note">
+          {stagesWithoutRoom.length === 1 ? 'Stage' : 'Stages'} {stagesWithoutRoom.map(stage => `${String(stage.ordinal).padStart(2, '0')} (${stage.title.toLowerCase()})`).join(' and ')} {stagesWithoutRoom.length === 1 ? 'has' : 'have'} no practice room, because the finished work is not meant for publication. The lesson, exercise and rubric are on <Link className="link" href="/path">the pathway page</Link>.
+        </p>}
         <p className="room-note">Your text stays in this tab. Export before closing or refreshing. No background model calls.</p>
         <input ref={input} className="sr-only" type="file" accept="application/json,.json" aria-label="Import an Academy draft" onChange={event => void restore(event.target.files?.[0])} />
         <button type="button" className="btn btn-quiet" onClick={() => input.current?.click()}>Resume from a file</button>

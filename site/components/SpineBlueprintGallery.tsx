@@ -73,10 +73,10 @@ export function SpineBlueprintGallery() {
         <div className="studio-toolbar">
           <div>
             <p className="eyebrow" style={{ color: '#9aa1b5' }}>
-              Production spine plates &amp; non-compensable invariants
+              Diagrams of the pathway
             </p>
             <h2 id="spine-gallery-heading" className="mt-1 text-2xl text-[#f2f1ec]">
-              Inspect {spell(SPINE_BLUEPRINT_PLATES.length)} core runtime, firewall, and admission blueprints
+              {spell(SPINE_BLUEPRINT_PLATES.length).replace(/^./, (c) => c.toUpperCase())} diagrams: agent runtime, trust boundary and evaluation gates
             </h2>
           </div>
 

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { rooms, checkDraft, parseDraft, exportDraft, MAX_ANSWER, MAX_FILE } from './contract.ts'
+import { rooms, stagesWithoutRoom, checkDraft, parseDraft, exportDraft, MAX_ANSWER, MAX_FILE } from './contract.ts'
 import { publicAcademyStages } from '../academy-graph/experience.ts'
 
 test('rooms project public artifacts and preserve graph obligations', () => {
@@ -37,4 +37,9 @@ test('maximum-size escaped and Unicode answers can be exported and reimported', 
     const draft = { roomId: rooms[0].id, answers }
     assert.deepEqual(parseDraft(JSON.stringify(exportDraft(draft, '2026-11-04T00:00:00Z'))), draft)
   }
+})
+
+test('every pathway stage is either a room or named as a stage without one', () => {
+  assert.deepEqual(stagesWithoutRoom.map(stage => stage.ordinal), [5, 8])
+  assert.equal(rooms.length + stagesWithoutRoom.length, 9)
 })

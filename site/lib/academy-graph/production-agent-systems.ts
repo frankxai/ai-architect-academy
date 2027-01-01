@@ -829,7 +829,7 @@ export const projectProductionAgentSystems: Project = {
     rationale: 'The project is a container. Each stage carries its own eval and review.',
   },
   brief:
-    'Take one agent system from a written brief to a deployed system you have broken on purpose, and leave behind evidence a stranger can check.',
+    'Design, deploy and test one AI agent system. You finish with a decision record, a permission model, an evaluation suite, a threat model, a cost model, a tested rollback and a report on an incident you simulated.',
   stages,
   grants: ['competency:ship-a-production-agent-system'],
 }

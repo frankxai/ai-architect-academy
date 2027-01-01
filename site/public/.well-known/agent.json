@@ -3,7 +3,7 @@
   "name": "AI Architect Academy",
   "domain": "aiarchitectacademy.com",
   "canonical": "https://aiarchitectacademy.com",
-  "description": "Cohort course and open architecture engineering curriculum: worked ADRs, teaching rooms, studio workload patterns, and agent-team verification gates. Waitlist-first, no live checkout.",
+  "description": "The advanced professional pathway in AI architecture, for people responsible for a whole AI system: worked ADRs, teaching rooms, studio workload patterns, and agent-team verification gates. Waitlist-first, no live checkout.",
   "license": "FSL-1.1-ALv2",
   "repository": "https://github.com/frankxai/ai-architect-academy",
   "discovery": {

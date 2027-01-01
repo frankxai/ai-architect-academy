@@ -177,7 +177,7 @@ export default async function StagePage({ params }: { params: Promise<{ stage: s
           </Link>
         ) : (
           <Link href="/path" className="btn btn-quiet">
-            ← The path
+            ← The pathway
           </Link>
         )}
         {next ? (

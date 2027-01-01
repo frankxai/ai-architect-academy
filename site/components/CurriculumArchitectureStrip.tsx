@@ -26,16 +26,16 @@ export function CurriculumArchitectureStrip({
     },
     {
       id: 'spine',
-      kicker: '02 · production spine',
-      title: `${project.stages.length}-stage gated sequence`,
-      note: 'Blueprints and trust firewall',
+      kicker: '02 · pathway',
+      title: `${project.stages.length} stages, each with a check`,
+      note: 'Diagrams further down this page',
       tone: 'is-spine',
     },
     {
       id: 'proof',
-      kicker: '03 · provenance proof',
-      title: 'Fixture worked run + composite ADR',
-      note: 'Illustrative receipts and fail-closed gates',
+      kicker: '03 · worked examples',
+      title: 'Agent-team run and decision record',
+      note: 'A labelled fixture and a composite example',
       tone: 'is-proof',
     },
   ] as const
@@ -47,7 +47,7 @@ export function CurriculumArchitectureStrip({
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="eyebrow" id="curriculum-map-heading">
-          Repository architecture · measured {measuredAt}
+          How the material is organised · measured {measuredAt}
         </p>
         <p className="mono text-xs" style={{ color: 'var(--ink-2)' }}>
           {total} public items across {sections.length} directories

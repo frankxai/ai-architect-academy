@@ -98,9 +98,19 @@ const PATTERN_BY_WORKLOAD: Record<
   },
 }
 
+export const MIN_MONTHLY_REQUESTS = 100
+export const MAX_MONTHLY_REQUESTS = 10_000_000
+
+/** The typed text as a number, or null while it is not a whole number in range. Never corrects the text. */
+export function parseMonthlyRequests(text: string): number | null {
+  if (!/^\d+$/.test(text.trim())) return null
+  const value = Number(text)
+  return value >= MIN_MONTHLY_REQUESTS && value <= MAX_MONTHLY_REQUESTS ? value : null
+}
+
 function clampRequests(raw: number | undefined): number {
   if (typeof raw !== 'number' || !Number.isFinite(raw) || raw <= 0) return 1000
-  return Math.min(100_000_000, Math.floor(raw))
+  return Math.min(MAX_MONTHLY_REQUESTS, Math.floor(raw))
 }
 
 export function estimateArchitecturePlan(

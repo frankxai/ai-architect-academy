@@ -14,7 +14,7 @@ export function HeroBlueprintPlate() {
       className="bp-frame-dark bp-corners rounded-xl"
       aria-label={`Reference specimen: worked ADR and ${project.stages.length}-stage verification gate`}
     >
-      <div className="flex items-center justify-between gap-3 border-b border-[#262a3a] pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-[#262a3a] pb-3">
         <span className="mono text-xs" style={{ color: '#a9b8ff' }}>
           Specimen · ADR-0001 / {project.stages.length}-gate run
         </span>

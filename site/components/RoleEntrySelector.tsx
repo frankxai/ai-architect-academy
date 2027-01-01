@@ -8,9 +8,6 @@ import {
   type RoleEntryTrackId,
 } from '@/lib/academy-graph/evidence-bridge'
 
-const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
-const spell = (n: number) => WORDS[n] ?? String(n)
-
 export function RoleEntrySelector() {
   const resolvedTracks = useMemo(
     () => ROLE_ENTRY_TRACKS.map((track) => resolveRoleEntryTrack(track.id)),
@@ -74,13 +71,13 @@ export function RoleEntrySelector() {
     >
       <div className="flex flex-wrap items-baseline justify-between gap-4">
         <div>
-          <p className="eyebrow">Role-mapped starting route</p>
+          <p className="eyebrow">Key stage by role</p>
           <h2 id="role-entry-heading" className="mt-2 text-2xl sm:text-3xl">
-            Pick your seat across {spell(resolvedTracks.length)} accountable tracks.
+            Find the stage that matters most for your role
           </h2>
         </div>
         <p className="text-sm" style={{ color: 'var(--ink-3)' }}>
-          Same graph contract · tailored first stage, offline lab, and proof surface
+          Whatever your role, you write the system brief first.
         </p>
       </div>
 
@@ -116,7 +113,7 @@ export function RoleEntrySelector() {
               }}
             >
               <span className="mono text-xs" style={{ color: 'var(--ink-3)' }}>
-                {track.entryMode === 'agent' ? 'Sponsored agent' : 'Human operator'}
+                {track.entryMode === 'agent' ? 'Agent' : 'Person'}
               </span>
               <span className="mt-1 block text-sm font-semibold leading-snug" style={{ color: 'var(--ink)' }}>
                 {track.label}
@@ -139,7 +136,7 @@ export function RoleEntrySelector() {
             <p className="eyebrow">
               {activeTrack.label} · Stage {stageCode} ({activeTrack.stageTitle})
             </p>
-            <h3 className="mt-1.5 text-xl sm:text-2xl">Day-one decision</h3>
+            <h3 className="mt-1.5 text-xl sm:text-2xl">The decision you answer for</h3>
           </div>
           <span className="mono text-xs" style={{ color: 'var(--cobalt-ink)' }}>
             {activeTrack.artifactId} · {activeTrack.receiptSchema}
@@ -151,7 +148,7 @@ export function RoleEntrySelector() {
         </p>
         <p className="mt-2 text-sm" style={{ color: 'var(--ink-2)' }}>
           <strong className="font-semibold" style={{ color: 'var(--ink)' }}>
-            Graph stage question:
+            Question of this stage:
           </strong>{' '}
           {activeTrack.stageDecision}
         </p>
@@ -199,7 +196,7 @@ export function RoleEntrySelector() {
 
             <div className="mt-4 flex flex-wrap gap-2.5">
               <Link href={activeTrack.stagePath} className="btn btn-primary text-sm">
-                Start stage {stageCode}: {activeTrack.stageTitle}
+                Open stage {stageCode}: {activeTrack.stageTitle}
               </Link>
               <Link href={activeTrack.proofHref} className="btn btn-quiet text-sm">
                 {activeTrack.proofLabel}

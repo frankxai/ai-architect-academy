@@ -6,6 +6,7 @@ import './globals.css'
 import { PracticeDraftProvider } from '@/components/PracticeDraftProvider'
 import { AcademyWebMCP } from '@/components/AcademyWebMCP'
 import { publicAcademyStages } from '@/lib/academy-graph/experience'
+import { PATHWAY_SUMMARY } from '@/lib/pathway-role'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
 const playfair = Playfair_Display({
@@ -27,7 +28,7 @@ const academyJsonLd = {
       name: 'AI Architect Academy',
       url: SITE,
       description:
-        'Judgement and sequence for engineers building AI systems, taught through architecture decisions and verified runs.',
+        `${PATHWAY_SUMMARY}.`,
       founder: { '@id': 'https://www.frankx.ai/#frank-riemer' },
       sameAs: ['https://github.com/frankxai/ai-architect-academy'],
     },
@@ -37,7 +38,7 @@ const academyJsonLd = {
       url: SITE,
       name: 'AI Architect Academy',
       description:
-        'Judgement and sequence for engineers building AI systems, taught through architecture decisions and verified runs.',
+        `${PATHWAY_SUMMARY}.`,
       publisher: { '@id': `${SITE}/#organization` },
       inLanguage: 'en',
     },
@@ -55,17 +56,17 @@ const academyJsonLd = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: {
-    default: 'AI Architect Academy — for the engineer who was just handed the AI work',
+    default: 'AI Architect Academy: advanced pathway in AI architecture',
     template: '%s — AI Architect Academy',
   },
   description:
-    'The docs teach the APIs. Nobody teaches which decision comes first, which one you cannot undo, and what getting it wrong costs. A cohort course built in the open. Waitlist, not checkout.',
+    `${PATHWAY_SUMMARY}. You take one AI agent system through ${publicAcademyStages().length} stages, from the brief to deployment, a simulated incident and a portfolio record.`,
   openGraph: {
     type: 'website',
     siteName: 'AI Architect Academy',
     title: 'AI Architect Academy',
     description:
-      'For the engineer who was just handed the AI work. Judgement and sequence, taught by building. Waitlist open, no date yet.',
+      `${PATHWAY_SUMMARY}. Waitlist open, no date yet.`,
     url: SITE,
   },
   twitter: { card: 'summary_large_image' },
@@ -96,7 +97,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Link href="/" className="display text-lg whitespace-nowrap">
             AI Architect Academy
           </Link>
-          <nav aria-label="Primary" className="flex flex-wrap gap-x-5 gap-y-1 text-sm whitespace-nowrap sm:gap-x-6">
+          <nav aria-label="Primary" className="flex flex-wrap gap-x-5 gap-y-1 text-sm whitespace-nowrap sm:gap-x-6 lg:gap-x-4">
             <Link href="/rooms" className="hover:text-cobalt">Practice rooms</Link>
             <Link href="/start" className="hover:text-cobalt">
               Start here
@@ -108,13 +109,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               Studio
             </Link>
             <Link href="/path" className="hover:text-cobalt">
-              The path
+              Pathway
             </Link>
             <Link href="/library" className="hover:text-cobalt">
               Library
             </Link>
             <Link href="/curriculum" className="hover:text-cobalt">
-              What exists
+              Course material
             </Link>
             <Link href="/adr" className="hover:text-cobalt">
               Free ADR

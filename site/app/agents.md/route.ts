@@ -1,3 +1,5 @@
+import { APPLIED_LESSONS_TEXT, PATHWAY_SUMMARY } from '@/lib/pathway-role'
+
 export const dynamic = 'force-static'
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://aiarchitectacademy.com'
@@ -5,6 +7,7 @@ const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://aiarchitectacademy.com
 const AGENTS_MD = `# AI Architect Academy — Agent Surface Guide (AX)
 
 > Site: **AI Architect Academy** (\`${SITE}\`)
+> Role: ${PATHWAY_SUMMARY}. ${APPLIED_LESSONS_TEXT}
 > Scope: Open curriculum, worked Architecture Decision Records (ADRs), teaching rooms, and studio patterns for engineers building production AI systems. Waitlist-first: no checkout, price, or cohort date yet.
 
 ## Canonical discovery endpoints

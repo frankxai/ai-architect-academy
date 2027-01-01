@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { PAIN_PROMPT, PRICE_BANDS, PRICE_PROMPT, URGENCY, rolesFor } from './questions'
 import type { WaitlistState } from './types'
 
@@ -40,7 +40,7 @@ export type WaitlistCopy = {
 export const DEFAULT_COPY: WaitlistCopy = {
   join: 'Join the list',
   joining: 'Joining...',
-  quiet: 'One email when it opens. Nothing else.',
+  quiet: 'Two emails: a confirmation and one when it opens.',
   waiting: '{count} people waiting.',
   entered: 'You are in, at number {n}.',
   enteredNoPosition: 'You are in.',
@@ -56,7 +56,7 @@ export const DEFAULT_COPY: WaitlistCopy = {
   skip: 'Skip',
   done: 'Thank you. You are number {n}.',
   doneNoPosition: 'Thank you.',
-  doneText: 'You will hear from us when {product} is ready, and not before.',
+  doneText: 'After the confirmation, the next email comes when {product} opens.',
   consent: 'Email me about {product}. Your address and your answers stay with this list. Unsubscribe in any email.',
 }
 
@@ -99,6 +99,12 @@ export function WaitlistForm({
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const panelRef = useRef<HTMLDivElement>(null)
+
+  // The submitted step disappears, so focus moves to the panel that says what happened.
+  useEffect(() => {
+    if (step !== 'join') panelRef.current?.focus()
+  }, [step])
 
   async function post(payload: Record<string, unknown>) {
     setBusy(true)
@@ -167,7 +173,14 @@ export function WaitlistForm({
           <span>{fill(copy.consent, { product: productName })}</span>
         </label>
 
-        {error ? <p className="wl-error">{error}</p> : null}
+        {error ? <p role="alert" className="wl-error">{error}</p> : null}
+
+        <noscript>
+          <p className="wl-note mb-4">
+            This form needs JavaScript. To join, write to frank@frankx.ai with the subject “AI Architect Academy
+            waitlist”.
+          </p>
+        </noscript>
 
         <p className="wl-note">
           {shownCount !== null ? fill(copy.waiting, { count: shownCount.toLocaleString() }) + ' ' : ''}
@@ -180,7 +193,7 @@ export function WaitlistForm({
   if (step === 'refine') {
     return (
       <div className="space-y-6">
-        <div className="wl-panel">
+        <div ref={panelRef} role="status" tabIndex={-1} className="wl-panel">
           <p className="wl-panel-title">
             {state?.position ? fill(copy.entered, { n: state.position }) : copy.enteredNoPosition}
           </p>
@@ -226,7 +239,7 @@ export function WaitlistForm({
           </label>
         </div>
 
-        {error ? <p className="wl-error">{error}</p> : null}
+        {error ? <p role="alert" className="wl-error">{error}</p> : null}
 
         <div className="flex items-center gap-5">
           <button
@@ -247,7 +260,7 @@ export function WaitlistForm({
   }
 
   return (
-    <div className="wl-panel">
+    <div ref={panelRef} role="status" tabIndex={-1} className="wl-panel">
       <p className="wl-panel-title">{state?.position ? fill(copy.done, { n: state.position }) : copy.doneNoPosition}</p>
       <p className="wl-panel-text">{fill(copy.doneText, { product: productName })}</p>
     </div>

@@ -1,6 +1,7 @@
 import curriculum from '@/data/curriculum.json'
 import studio from '@/data/studio-catalog.json'
 import { projectProductionAgentSystems as project } from '@/lib/academy-graph'
+import { APPLIED_LESSONS_TEXT, PATHWAY_SUMMARY } from '@/lib/pathway-role'
 
 export const dynamic = 'force-static'
 
@@ -16,7 +17,7 @@ const sections = curriculum.sections.map((s) => `- ${s.label}: ${s.count} (${cur
 
 const body = `# AI Architect Academy
 
-> A cohort course for the engineer who was just handed the AI work: which architecture decision comes first, which one cannot be undone, and what getting it wrong costs. Built in the open. Waitlist, not checkout: no price and no date exist yet.
+> ${PATHWAY_SUMMARY}: which architecture decision comes first, which one cannot be undone, and what getting it wrong costs. ${APPLIED_LESSONS_TEXT} The material is public. The cohort has a waitlist, not a checkout: no price and no date exist yet.
 
 ## Read without signing up
 
@@ -29,7 +30,7 @@ const body = `# AI Architect Academy
 - [Everything that exists](${SITE}/curriculum): every pattern, lab and module, each linked to its source file.
 - [Source repository](${curriculum.repo}): the material the cohort is built from. Licence: FSL-1.1-ALv2; curriculum prose is reserved.
 
-## The path: ${project.title}
+## The pathway: ${project.title}
 
 ${project.brief} Each stage has a lesson, an exercise and a rubric in the repository, and an eval that can fail.
 
@@ -50,7 +51,7 @@ The AI Architect plugin runs architecture work as gated stages (frame, discover,
 
 ## Shared human and agent entry
 
-- [Choose your entry](${SITE}/start): separate human and agent roads through the same artifact and evaluation contract.
+- [Start the pathway](${SITE}/start): separate human and agent roads through the same artifact and evaluation contract.
 - [Machine manifest](${SITE}/.well-known/academy.json): graph-derived stages, public artifact fields, evaluation assertions, canonical team and skills, and commercial availability.
 - [RFC 9727 API catalog](${SITE}/.well-known/api-catalog): linkset+json discovery catalog advertising /llms.txt, /sitemap.xml, and public agent manifests.
 - [Deployment boundaries](${SITE}/architectures): source templates and reference designs with explicit proof obligations.

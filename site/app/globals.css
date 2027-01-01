@@ -75,6 +75,26 @@ textarea:focus-visible {
   max-width: 38rem;
 }
 
+/* The summary block is generated HTML (ax/answer.html), so it is styled from its wrapper. */
+.ax-answer { max-width: 46rem; font-size: 1rem; line-height: 1.75rem; }
+.ax-answer h2 { margin-bottom: 0.75rem; font-size: 1.5rem; }
+.ax-answer h3 { margin: 1.75rem 0 0.5rem; font-size: 1.125rem; }
+.ax-answer p + p { margin-top: 0.75rem; }
+.ax-answer :is(ol, ul) { padding-left: 1.25rem; }
+.ax-answer ol { list-style: decimal; }
+.ax-answer ul { list-style: disc; }
+.ax-answer li + li { margin-top: 0.25rem; }
+.ax-answer h3 + :is(ol, ul) + p { margin-top: 1.25rem; }
+.ax-answer table { width: 100%; margin-top: 1.75rem; border-collapse: collapse; text-align: left; }
+.ax-answer caption { padding-bottom: 0.5rem; text-align: left; font-weight: 600; }
+.ax-answer :is(th, td) { padding: 0.6rem 1.25rem 0.6rem 0; border-top: 1px solid var(--rule); vertical-align: top; }
+
+@media (max-width: 40rem) {
+  .ax-answer thead { display: none; }
+  .ax-answer tbody :is(th, td) { display: block; padding: 0.25rem 0; }
+  .ax-answer tbody td { border-top: 0; }
+}
+
 .rule {
   border-top: 1px solid var(--rule);
 }
@@ -851,7 +871,7 @@ body:has(.studio-bleed) { overflow-x: clip; }
 .room-directory nav button[aria-current] { background: var(--night); color: var(--night-paper); }
 .room-directory nav button:hover { border-color: var(--cobalt); }
 .room-directory small { display: block; font-size: .78rem; opacity: .75; margin-top: .2rem; }
-.room-number { font-variant-numeric: tabular-nums; opacity: .7; }
+.room-number { flex-shrink: 0; font-variant-numeric: tabular-nums; opacity: .7; }
 .room-note { color: var(--ink-2); font-size: .85rem; margin: 1.5rem 0; }
 .room-directory .btn { font-size: .85rem; padding: .7rem; }
 .room-workspace { min-width: 0; padding: 2rem; }
@@ -884,6 +904,7 @@ body:has(.studio-bleed) { overflow-x: clip; }
   .room-teacher { padding: 1rem; }
   .room-next { gap: 1.2rem; }
 }
+@media(max-width: 480px) { .room-directory nav { grid-template-columns: minmax(0, 1fr); } }
 @media(prefers-reduced-motion: reduce) { .rooms-experience * { scroll-behavior: auto; transition: none; } }
 
 /* ---------- DecisionPipelineDiagram & WorkedRunSwitcher ---------- */
