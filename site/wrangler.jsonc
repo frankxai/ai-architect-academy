@@ -1,0 +1,20 @@
+{
+  // The site on Cloudflare Workers: the static export in ./out plus a small Worker. See docs/cloudflare-move.md.
+  // Root directory `site`, build command `pnpm run build:cloudflare`, deploy command `npx wrangler@4.177.0 deploy`.
+  "name": "ai-architect-academy",
+  "main": "cloudflare/worker.ts",
+  "compatibility_date": "2026-12-01",
+  // lib/resource-access/handler.ts asks fetch to fail on a redirect, so a service token never follows one.
+  "compatibility_flags": ["fetch_redirect_error"],
+  "workers_dev": true,
+  // Variables set in the dashboard survive a deploy.
+  "keep_vars": true,
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    // The Worker picks the file. Automatic handling would send /solution-kit/index.html round in a loop.
+    "not_found_handling": "none",
+    "html_handling": "none",
+    "run_worker_first": ["/*", "!/_next/static/*"]
+  }
+}
