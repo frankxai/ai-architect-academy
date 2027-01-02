@@ -1,0 +1,33 @@
+{
+  "measuredAt": "2026-12-27",
+  "method": "gh api repos/<owner>/<repo> --jq '.stargazers_count'",
+  "officialRepos": [
+    { "repo": "anthropics/skills", "url": "https://github.com/anthropics/skills", "stars": 212562, "category": "agent-skills", "licenseNote": "Check upstream repo license", "useFor": "Portable SKILL.md structure, progressive disclosure, skill packaging" },
+    { "repo": "openai/codex", "url": "https://github.com/openai/codex", "stars": 140159, "category": "coding-agent", "licenseNote": "Apache-2.0 upstream", "useFor": "AGENTS.md hierarchy, Codex CLI/cloud sandboxes, skills & MCP config" },
+    { "repo": "google-gemini/gemini-cli", "url": "https://github.com/google-gemini/gemini-cli", "stars": 110287, "category": "coding-agent", "licenseNote": "Apache-2.0 upstream", "useFor": "Cross-provider Maker!=Checker reviews & large-context research passes" },
+    { "repo": "modelcontextprotocol/servers", "url": "https://github.com/modelcontextprotocol/servers", "stars": 93209, "category": "mcp", "licenseNote": "MIT/Apache-2.0 reference servers", "useFor": "Reference MCP tool, resource, prompt, and security patterns" },
+    { "repo": "openai/openai-cookbook", "url": "https://github.com/openai/openai-cookbook", "stars": 78761, "category": "architecture-recipes", "licenseNote": "MIT", "useFor": "Responses API, structured outputs, evals, RAG & agent handoff examples" },
+    { "repo": "honojs/hono", "url": "https://github.com/honojs/hono", "stars": 33670, "category": "edge-api", "licenseNote": "MIT", "useFor": "Cloudflare Workers REST + MCP + edge API routing" },
+    { "repo": "openai/openai-python", "url": "https://github.com/openai/openai-python", "stars": 32460, "category": "sdk", "licenseNote": "Apache-2.0", "useFor": "Typed Python client for Responses API, multimodal vision, and tools" },
+    { "repo": "openai/openai-agents-python", "url": "https://github.com/openai/openai-agents-python", "stars": 31587, "category": "agent-sdk", "licenseNote": "MIT", "useFor": "Multi-agent handoffs, parallel guardrails, sessions, tracing" },
+    { "repo": "promptfoo/promptfoo", "url": "https://github.com/promptfoo/promptfoo", "stars": 28904, "category": "evals", "licenseNote": "MIT", "useFor": "Deterministic prompt/agent regression evals, red-teaming, CI gates" },
+    { "repo": "modelcontextprotocol/python-sdk", "url": "https://github.com/modelcontextprotocol/python-sdk", "stars": 25262, "category": "mcp-sdk", "licenseNote": "MIT", "useFor": "FastMCP / Streamable HTTP Python MCP servers" },
+    { "repo": "openai/evals", "url": "https://github.com/openai/evals", "stars": 20010, "category": "evals", "licenseNote": "MIT", "useFor": "Model & workflow evaluation framework patterns" },
+    { "repo": "modelcontextprotocol/typescript-sdk", "url": "https://github.com/modelcontextprotocol/typescript-sdk", "stars": 13997, "category": "mcp-sdk", "licenseNote": "MIT", "useFor": "TypeScript MCP servers over stdio and Streamable HTTP" },
+    { "repo": "openai/openai-node", "url": "https://github.com/openai/openai-node", "stars": 11338, "category": "sdk", "licenseNote": "Apache-2.0", "useFor": "TypeScript client for Responses API, structured outputs, and MCP" },
+    { "repo": "cloudflare/agents", "url": "https://github.com/cloudflare/agents", "stars": 6335, "category": "edge-agents", "licenseNote": "MIT", "useFor": "Stateful Durable Object agents & isolated multi-tenant edge runtimes" },
+    { "repo": "cloudflare/workers-sdk", "url": "https://github.com/cloudflare/workers-sdk", "stars": 4850, "category": "edge-runtime", "licenseNote": "Apache-2.0/MIT", "useFor": "Wrangler deploy, D1/R2/KV/Vectorize bindings, static assets" },
+    { "repo": "cloudflare/mcp-server-cloudflare", "url": "https://github.com/cloudflare/mcp-server-cloudflare", "stars": 4557, "category": "mcp", "licenseNote": "Apache-2.0", "useFor": "Cloudflare infrastructure & Access/Workers MCP patterns" },
+    { "repo": "anthropics/anthropic-sdk-python", "url": "https://github.com/anthropics/anthropic-sdk-python", "stars": 4227, "category": "sdk", "licenseNote": "MIT", "useFor": "Cross-provider adversarial review & compliance verification" },
+    { "repo": "openai/openai-agents-js", "url": "https://github.com/openai/openai-agents-js", "stars": 4168, "category": "agent-sdk", "licenseNote": "MIT", "useFor": "TypeScript multi-agent orchestration, handoffs, guardrails, tracing" },
+    { "repo": "frankxai/claude-skills-library", "url": "https://github.com/frankxai/claude-skills-library", "stars": 53, "category": "starlight-bespoke", "licenseNote": "Owned estate repo", "useFor": "Cross-harness reusable enterprise & creator skill packs" }
+  ],
+  "bespokeExtensions": [
+    { "id": "starlight-pr-gate", "name": "Cross-Harness Maker != Checker PR Gate", "reason": "No upstream GitHub repo enforces SHA-bound cross-provider agent sign-off when all harnesses share one GitHub account." },
+    { "id": "starlight-dam", "name": "R2 + D1 + FTS5 + Vectorize Content-Addressed DAM", "reason": "Domain-specific media catalog with sha256 dedupe, rights checks, and MCP tools (81 passing tests)." },
+    { "id": "odoo19-json2-readonly", "name": "Odoo 19 JSON-2 Fail-Closed Read Adapter", "reason": "Replaces deprecated XML-RPC/JSON-RPC for Odoo saas~19.4+e with strict Custom-plan 404 fail-closed checks." },
+    { "id": "solar-layout-review", "name": "Solar layout and structural review", "reason": "Deterministic geometry & module count preview that refuses unreviewed structural/VAT/subsidy commitments." },
+    { "id": "german-property-rls", "name": "Rental operations and row-level access controls", "reason": "Multi-channel listing drafts, expiring access and staff escalation without repair promises." },
+    { "id": "hospitality-yield-concierge", "name": "Hybrid Residency/Nightly Yield Bridge & Multilingual Concierge (EN/DE/HR)", "reason": "Compares stay options against available inventory and flags uncertain conditions for staff review." }
+  ]
+}
