@@ -1,0 +1,15 @@
+{
+  "schema": "vis.provenance.v1",
+  "assetId": "fde-multicloud-20270102",
+  "file": "site/public/images/starlight-uplevel/fde-multicloud-20270102.jpg",
+  "sha256": "21fbf4e4af5388f5a5db9ca581f81f2c7b19a1c4ce29131eb22ffbae493d7f45",
+  "bytes": 503940,
+  "brand": "ai-architect",
+  "surface": "aiarchitectacademy.com/architectures",
+  "generator": "antigravity/image-generator (Nano Banana)",
+  "prompt": "16:9 darkened glass gallery with five floating translucent geometric prism nodes linked left-to-right by emerald, cyan, and silver optical filaments, uncluttered left negative space, zero text/Oracle red.",
+  "generatedAt": "2027-01-02T05:21:53.8967721Z",
+  "visualScore": "29/30 (inspected by planner)",
+  "appearanceApproved": false,
+  "notes": "Zero baked-in text; intended for CSS/HTML typography overlay."
+}
