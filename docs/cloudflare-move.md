@@ -42,7 +42,7 @@ Not run: a comparison with the live site, and a review by a second provider.
 
 ### Differences that remain
 
-- The privacy page says "Cloudflare handles technical requests to deliver and secure the site." and no longer mentions Vercel Web Analytics, because the Cloudflare build sends no analytics. **Visit counts stop at the switch** unless something replaces them.
+- The privacy page names Cloudflare as host and Cloudflare Web Analytics instead of Vercel Web Analytics. It is on for this domain with automatic install, so visit counts continue there.
 - `X-Powered-By: Next.js` is gone. `Strict-Transport-Security: max-age=63072000` is set by the Worker, because Vercel adds it by itself and Cloudflare does not.
 - Pages are sent with `max-age=0, must-revalidate`.
 

@@ -12,7 +12,7 @@ export default function PrivacyPage() {
       <p>The waitlist uses Upstash Redis for submissions and positions and may use Resend for the audience and email delivery. We keep the record while the waitlist and related follow-up are active, subject to removal requests and recordkeeping obligations. Keep sensitive or confidential details out of optional answers.</p>
       <h2>Hosting and measurement</h2>
       {process.env.CLOUDFLARE_EXPORT === "1" ? (
-        <p>Cloudflare handles technical requests to deliver and secure the site.</p>
+        <p>Cloudflare handles technical requests to deliver and secure the site. The site also uses Cloudflare Web Analytics, which sets no cookies, to understand aggregate use.</p>
       ) : (
         <p>Vercel handles technical requests to deliver and secure the site. The site also uses Vercel Web Analytics to understand aggregate use.</p>
       )}
